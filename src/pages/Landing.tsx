@@ -22,7 +22,6 @@ export const Landing: React.FC = () => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [teamStatus, setTeamStatus] = useState<'loading' | 'registered' | 'not_registered'>('loading');
-  const [teamName, setTeamName] = useState<string | null>(null);
 
   useEffect(() => {
     if (loading) return;
@@ -35,13 +34,12 @@ export const Landing: React.FC = () => {
       try {
         const { data, error } = await supabase
           .from('teams')
-          .select('id, application_status, team_name')
+          .select('id, application_status')
           .eq('leader_user_id', user.id)
           .maybeSingle();
 
         if (!error && data && data.application_status !== 'draft') {
           setTeamStatus('registered');
-          setTeamName(data.team_name);
         } else {
           setTeamStatus('not_registered');
         }
@@ -118,24 +116,6 @@ export const Landing: React.FC = () => {
         <section className="landing__hero">
           <div className="container">
             <div className="hero__content">
-              {teamStatus === 'registered' && (
-                <div style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '6px 14px',
-                  background: 'rgba(30, 168, 62, 0.1)',
-                  border: '1px solid rgba(30, 168, 62, 0.3)',
-                  borderRadius: '20px',
-                  color: 'var(--color-success)',
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                  marginBottom: '16px'
-                }}>
-                  <Check size={14} />
-                  <span>Team {teamName ? `"${teamName}"` : ''} Registered • Application Submitted</span>
-                </div>
-              )}
               <h1 className="hero__title hero__title--brand-lockup">
                 <span className="hero__title-rise">RISE</span>
                 <span className="hero__title-accent">×</span>
