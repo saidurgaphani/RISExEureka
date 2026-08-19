@@ -65,19 +65,13 @@ export const Login: React.FC = () => {
           return;
         }
 
-        const { data: teamData } = await supabase
-          .from('teams')
-          .select('id, application_status')
-          .eq('leader_user_id', currentUserId)
-          .maybeSingle();
-
-        if (teamData && teamData.application_status !== 'draft') {
-          navigate('/dashboard', { replace: true });
+        if (from && from !== '/login' && from !== '/signup') {
+          navigate(from, { replace: true });
         } else {
-          navigate('/register', { replace: true });
+          navigate('/', { replace: true });
         }
       } else {
-        navigate(from, { replace: true });
+        navigate('/', { replace: true });
       }
     }
   };

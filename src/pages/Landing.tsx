@@ -18,37 +18,40 @@ import './Landing.css';
 const NEC_ID = 'NEC2685106';
 
 export const Landing: React.FC = () => {
-  const { user, appUser, loading } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const [teamStatus, setTeamStatus] = useState<'loading' | 'registered' | 'not_registered'>('loading');
+  const [teamName, setTeamName] = useState<string | null>(null);
 
   useEffect(() => {
-    if (loading || !user) return;
-
-    if (appUser?.role === 'admin') {
-      navigate('/admin', { replace: true });
+    if (loading) return;
+    if (!user) {
+      setTeamStatus('not_registered');
       return;
     }
 
-    if (appUser?.role === 'judge') {
-      navigate('/judge', { replace: true });
-      return;
-    }
+    const checkTeamStatus = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('teams')
+          .select('id, application_status, team_name')
+          .eq('leader_user_id', user.id)
+          .maybeSingle();
 
-    // Check if authenticated participant has already submitted a team application
-    supabase
-      .from('teams')
-      .select('id, application_status')
-      .eq('leader_user_id', user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!data || data.application_status === 'draft') {
-          navigate('/register', { replace: true });
+        if (!error && data && data.application_status !== 'draft') {
+          setTeamStatus('registered');
+          setTeamName(data.team_name);
         } else {
-          navigate('/dashboard', { replace: true });
+          setTeamStatus('not_registered');
         }
-      });
-  }, [user, appUser, loading, navigate]);
+      } catch {
+        setTeamStatus('not_registered');
+      }
+    };
+
+    checkTeamStatus();
+  }, [user, loading]);
 
   const copyNecId = async () => {
     await navigator.clipboard.writeText(NEC_ID);
@@ -79,24 +82,24 @@ export const Landing: React.FC = () => {
     },
   ];
 
-  const handleHeroAction = async () => {
+  const handleHeroAction = () => {
     if (!user) {
       navigate('/signup');
       return;
     }
 
-    const { data } = await supabase
-      .from('teams')
-      .select('id, application_status')
-      .eq('leader_user_id', user.id)
-      .maybeSingle();
-
-    if (!data || data.application_status === 'draft') {
-      navigate('/register');
-    } else {
+    if (teamStatus === 'registered') {
       navigate('/dashboard');
+    } else {
+      navigate('/register');
     }
   };
+
+  const ctaButtonText = teamStatus === 'registered' 
+    ? 'View Team' 
+    : user 
+      ? 'Register Team' 
+      : 'Register Your Team';
 
   return (
     <div className="landing">
@@ -115,6 +118,24 @@ export const Landing: React.FC = () => {
         <section className="landing__hero">
           <div className="container">
             <div className="hero__content">
+              {teamStatus === 'registered' && (
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '6px 14px',
+                  background: 'rgba(30, 168, 62, 0.1)',
+                  border: '1px solid rgba(30, 168, 62, 0.3)',
+                  borderRadius: '20px',
+                  color: 'var(--color-success)',
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
+                  marginBottom: '16px'
+                }}>
+                  <Check size={14} />
+                  <span>Team {teamName ? `"${teamName}"` : ''} Registered • Application Submitted</span>
+                </div>
+              )}
               <h1 className="hero__title hero__title--brand-lockup">
                 <span className="hero__title-rise">RISE</span>
                 <span className="hero__title-accent">×</span>
@@ -128,7 +149,7 @@ export const Landing: React.FC = () => {
               <div className="hero__actions">
                 <ButtonWithIcon
                   onClick={handleHeroAction}
-                  text="Register Your Team"
+                  text={ctaButtonText}
                 />
               </div>
               <p className="hero__deadline">
@@ -348,8 +369,8 @@ export const Landing: React.FC = () => {
             <h2 className="final-cta__title">Have an idea worth building?</h2>
             <p className="final-cta__subtitle">Take the stage.</p>
             <ButtonWithIcon
-              onClick={() => navigate('/signup')}
-              text="Register for RISExEureka!"
+              onClick={handleHeroAction}
+              text={ctaButtonText}
             />
           </div>
         </div>
