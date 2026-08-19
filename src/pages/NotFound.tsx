@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Home, ArrowLeft, ShieldAlert } from 'lucide-react';
+import { Home, ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import './NotFound.css';
 
@@ -10,11 +10,6 @@ export const NotFound: React.FC = () => {
   return (
     <div className="not-found-page">
       <div className="not-found-container animate-fade-in-up">
-        <div className="not-found-badge">
-          <ShieldAlert size={16} />
-          <span>Error 404 • Access Denied</span>
-        </div>
-
         <h1 className="not-found-code">404</h1>
         <h2 className="not-found-title">Page Not Found</h2>
         <p className="not-found-desc">
