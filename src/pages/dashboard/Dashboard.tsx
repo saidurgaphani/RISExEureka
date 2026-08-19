@@ -39,10 +39,19 @@ export const Dashboard: React.FC = () => {
   const [updatingEureka, setUpdatingEureka] = useState(false);
   const [eurekaUpdateSuccess, setEurekaUpdateSuccess] = useState(false);
 
-  const currentUserId = appUser?.id || user?.uid;
-
   const fetchDashboardData = async () => {
-    if (!currentUserId) return;
+    let uid = appUser?.id;
+    if (!uid && user?.email) {
+      const cleanEmail = user.email.trim().toLowerCase();
+      const { data } = await supabase.from('users').select('id').eq('email', cleanEmail).maybeSingle();
+      if (data?.id) uid = data.id;
+    }
+
+    if (!uid) {
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -50,7 +59,7 @@ export const Dashboard: React.FC = () => {
       const { data: teamData } = await supabase
         .from('teams')
         .select('*')
-        .eq('leader_user_id', currentUserId)
+        .eq('leader_user_id', uid)
         .maybeSingle();
 
       if (teamData) {

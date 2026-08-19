@@ -23,21 +23,35 @@ export const Landing: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [teamStatus, setTeamStatus] = useState<'loading' | 'registered' | 'not_registered'>('loading');
 
-  const currentUserId = appUser?.id || user?.uid;
-
   useEffect(() => {
     if (loading) return;
-    if (!currentUserId) {
+    if (!user) {
       setTeamStatus('not_registered');
       return;
     }
 
     const checkTeamStatus = async () => {
       try {
+        let uid = appUser?.id;
+        if (!uid && user.email) {
+          const cleanEmail = user.email.trim().toLowerCase();
+          const { data: userData } = await supabase
+            .from('users')
+            .select('id')
+            .eq('email', cleanEmail)
+            .maybeSingle();
+          if (userData?.id) uid = userData.id;
+        }
+
+        if (!uid) {
+          setTeamStatus('not_registered');
+          return;
+        }
+
         const { data, error } = await supabase
           .from('teams')
           .select('id, application_status')
-          .eq('leader_user_id', currentUserId)
+          .eq('leader_user_id', uid)
           .maybeSingle();
 
         if (!error && data && data.application_status !== 'draft') {
@@ -51,7 +65,7 @@ export const Landing: React.FC = () => {
     };
 
     checkTeamStatus();
-  }, [currentUserId, loading]);
+  }, [user, appUser, loading]);
 
   const copyNecId = async () => {
     await navigator.clipboard.writeText(NEC_ID);

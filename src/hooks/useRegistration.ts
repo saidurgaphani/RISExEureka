@@ -228,9 +228,44 @@ export function useRegistration() {
   const [registrationId, setRegistrationId] = useState<string | null>(null);
   const [isDeadlinePassed, setIsDeadlinePassed] = useState(false);
 
-  const currentUserId = appUser?.id || user?.uid;
+  const [effectiveUserId, setEffectiveUserId] = useState<string | null>(appUser?.id || null);
+  const currentUserId = effectiveUserId;
 
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Resolve Supabase user UUID from appUser or by looking up email in users table
+  useEffect(() => {
+    if (appUser?.id) {
+      setEffectiveUserId(appUser.id);
+      return;
+    }
+    if (user?.email) {
+      const cleanEmail = user.email.trim().toLowerCase();
+      supabase
+        .from('users')
+        .select('id')
+        .eq('email', cleanEmail)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (data?.id) {
+            setEffectiveUserId(data.id);
+          } else {
+            supabase
+              .from('users')
+              .insert({
+                email: cleanEmail,
+                full_name: user.displayName || 'Participant',
+                role: 'participant',
+              })
+              .select('id')
+              .single()
+              .then(({ data: created }) => {
+                if (created?.id) setEffectiveUserId(created.id);
+              });
+          }
+        });
+    }
+  }, [user, appUser]);
 
   // Fetch event and check deadline
   useEffect(() => {
@@ -449,7 +484,16 @@ export function useRegistration() {
 
   // Save Draft to Supabase
   const saveDraft = async (): Promise<string | null> => {
-    if (!currentUserId || !eventId) return null;
+    let uid = effectiveUserId;
+    if (!uid && user?.email) {
+      const cleanEmail = user.email.trim().toLowerCase();
+      const { data } = await supabase.from('users').select('id').eq('email', cleanEmail).maybeSingle();
+      if (data?.id) {
+        uid = data.id;
+        setEffectiveUserId(data.id);
+      }
+    }
+    if (!uid || !eventId) return null;
     setAutosaveStatus('saving');
 
     try {
@@ -462,7 +506,7 @@ export function useRegistration() {
         startup_stage: (td.startupStage || 'idea') as StartupStage,
         startup_domain: (td.startupDomain || 'other') as StartupDomain,
         startup_domain_other: td.startupDomainOther || null,
-        leader_user_id: currentUserId,
+        leader_user_id: uid,
         event_id: eventId,
       };
 
@@ -473,7 +517,7 @@ export function useRegistration() {
         const { data: existingTeam } = await supabase
           .from('teams')
           .select('id')
-          .eq('leader_user_id', currentUserId)
+          .eq('leader_user_id', uid)
           .eq('event_id', eventId)
           .maybeSingle();
 

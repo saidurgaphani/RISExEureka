@@ -40,38 +40,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   // Sync / Fetch user profile from Supabase
-  const syncAndFetchAppUser = async (firebaseUser: FirebaseUser) => {
+  const syncAndFetchAppUser = async (firebaseUser: FirebaseUser): Promise<AppUser | null> => {
     try {
-      // 1. Try to fetch existing user profile by email or ID
+      const cleanEmail = firebaseUser.email?.trim().toLowerCase();
+      if (!cleanEmail) return null;
+
+      // 1. Try to fetch existing user profile by email
       const { data: existingUser } = await supabase
         .from('users')
         .select('*')
-        .eq('email', firebaseUser.email || '')
+        .eq('email', cleanEmail)
         .maybeSingle();
 
       if (existingUser) {
         setAppUser(existingUser as AppUser);
-      } else {
-        // 2. If not found, insert new profile
-        const newUser: Partial<AppUser> = {
-          email: firebaseUser.email || '',
-          full_name: firebaseUser.displayName || 'Participant',
-          role: 'participant' as UserRole,
-        };
+        return existingUser as AppUser;
+      }
 
-        const { data: createdUser } = await supabase
-          .from('users')
-          .insert(newUser)
-          .select()
-          .single();
+      // 2. If not found, insert new profile
+      const newUser: Partial<AppUser> = {
+        email: cleanEmail,
+        full_name: firebaseUser.displayName || 'Participant',
+        role: 'participant' as UserRole,
+      };
 
-        if (createdUser) {
-          setAppUser(createdUser as AppUser);
-        }
+      const { data: createdUser, error: insertErr } = await supabase
+        .from('users')
+        .insert(newUser)
+        .select()
+        .single();
+
+      if (createdUser) {
+        setAppUser(createdUser as AppUser);
+        return createdUser as AppUser;
+      } else if (insertErr) {
+        console.error('Error inserting user to Supabase:', insertErr);
       }
     } catch (err) {
       console.error('Error syncing user profile:', err);
     }
+    return null;
   };
 
   useEffect(() => {
@@ -94,7 +102,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cleanEmail = email.trim().toLowerCase();
       const userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
       
-      // Update display name
+      // Update display name in Firebase
       if (fullName) {
         await updateProfile(userCredential.user, { displayName: fullName });
       }
@@ -107,11 +115,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await sendEmailVerification(userCredential.user, actionCodeSettings);
 
       // Create profile in database
-      await supabase.from('users').upsert({
+      const { error: dbErr } = await supabase.from('users').upsert({
         email: cleanEmail,
         full_name: fullName,
         role: 'participant' as UserRole,
       }, { onConflict: 'email' });
+
+      if (dbErr) {
+        console.error('Database user upsert error on signup:', dbErr);
+      }
 
       // Sign out until verified
       await firebaseSignOut(auth);
