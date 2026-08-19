@@ -1,166 +1,135 @@
 /* =========================================================================
-   Modern Framer-Motion Stepper (Numbered Nodes + Animated Track)
+   StepIndicator — 5-step registration wizard progress
    ========================================================================= */
 
-.modern-stepper {
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto 32px;
-  padding: 0 4px;
-}
-
-/* Horizontal steps layout */
-.modern-stepper__steps-row {
+/* Desktop */
+.step-indicator--desktop {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  width: 100%;
-  margin-bottom: 12px;
-}
-
-.modern-stepper__col {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  user-select: none;
-  cursor: default;
-  min-width: 52px;
+  justify-content: center;
+  gap: 0;
+  padding: 12px 0 24px;
 }
 
-.modern-stepper__col--clickable {
+.step-indicator--mobile {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .step-indicator--desktop {
+    display: none;
+  }
+  .step-indicator--mobile {
+    display: block;
+    padding: 8px 0 20px;
+  }
+}
+
+.step-indicator__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: default;
+  padding: 6px 12px;
+  border-radius: 100px;
+  transition: all 150ms ease;
+}
+
+.step-indicator__step:not(:disabled) {
   cursor: pointer;
 }
 
-/* Circle with Number or Check */
-.modern-stepper__circle {
+.step-indicator__step:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.step-indicator__circle {
   width: 32px;
   height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  background-color: #f1f5f9;
+  color: #64748b;
+  flex-shrink: 0;
+  border: 1px solid #e2e8f0;
+  transition: all 180ms ease;
 }
 
-.modern-stepper__number {
-  line-height: 1;
-  font-family: inherit;
-}
-
-/* Upcoming Circle */
-.modern-stepper__circle--upcoming {
-  background-color: #f8fafc;
-  color: #94a3b8;
-  border: 1.5px solid #e2e8f0;
-}
-
-/* Current Active Circle */
-.modern-stepper__circle--current {
-  background-color: #0f172a;
-  color: #ffffff;
-  border: 1.5px solid #0f172a;
-  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.25);
-}
-
-/* Completed Circle */
-.modern-stepper__circle--completed {
-  background-color: #0f172a;
-  color: #ffffff;
-  border: 1.5px solid #0f172a;
-  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.2);
-}
-
-.modern-stepper__check {
-  color: #ffffff;
-}
-
-/* Step Title Labels */
-.modern-stepper__title {
-  margin-top: 6px;
+.step-indicator__number {
   font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  transition: color 0.2s ease, font-weight 0.2s ease;
-  text-align: center;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
-.modern-stepper__title--upcoming {
-  color: #94a3b8;
+.step-indicator__step--current .step-indicator__circle {
+  background-color: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12);
 }
 
-.modern-stepper__title--completed {
-  color: #475569;
+.step-indicator__step--completed .step-indicator__circle {
+  background-color: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
+.step-indicator__label {
+  font-size: 0.8125rem;
   font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
 }
 
-.modern-stepper__title--current {
+.step-indicator__step--current .step-indicator__label {
   color: #0f172a;
   font-weight: 700;
 }
 
-/* Progress Track Bar */
-.modern-stepper__progress-track {
-  width: 100%;
-  height: 4px;
+.step-indicator__step--completed .step-indicator__label {
+  color: #1e293b;
+}
+
+.step-indicator__connector {
+  width: 28px;
+  height: 2px;
   background-color: #e2e8f0;
-  border-radius: 9999px;
+  flex-shrink: 0;
+  transition: background-color 180ms ease;
+  margin: 0 2px;
+}
+
+.step-indicator__connector--active {
+  background-color: #16a34a;
+}
+
+/* Mobile */
+.step-indicator__mobile-bar {
+  height: 6px;
+  background-color: #e2e8f0;
+  border-radius: 100px;
   overflow: hidden;
-  position: relative;
 }
 
-.modern-stepper__progress-fill {
+.step-indicator__mobile-fill {
   height: 100%;
-  background: #0f172a;
-  border-radius: 9999px;
+  background-color: #0f172a;
+  border-radius: 100px;
+  transition: width 250ms ease-out;
 }
 
-/* Step status text below progress */
-.modern-stepper__status-text {
-  margin-top: 10px;
-  text-align: center;
+.step-indicator__mobile-label {
+  margin-top: 8px;
   font-size: 0.8125rem;
   color: #64748b;
+  text-align: center;
 }
 
-.modern-stepper__status-text strong {
+.step-indicator__mobile-label strong {
   color: #0f172a;
-  font-weight: 700;
-}
-
-/* Mobile Responsive */
-@media (max-width: 640px) {
-  .modern-stepper {
-    margin-bottom: 20px;
-  }
-
-  .modern-stepper__steps-row {
-    margin-bottom: 8px;
-  }
-
-  .modern-stepper__col {
-    min-width: 36px;
-  }
-
-  .modern-stepper__circle {
-    width: 26px;
-    height: 26px;
-    font-size: 0.75rem;
-  }
-
-  .modern-stepper__title {
-    display: none;
-  }
-
-  .modern-stepper__progress-track {
-    height: 3px;
-  }
-
-  .modern-stepper__status-text {
-    font-size: 0.78125rem;
-    margin-top: 8px;
-  }
 }

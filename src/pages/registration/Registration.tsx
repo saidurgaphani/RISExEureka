@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { Clock } from 'lucide-react';
 import { StepIndicator } from '../../components/ui/StepIndicator';
 import { Button } from '../../components/ui/Button';
@@ -18,6 +19,12 @@ const STEPS = [
   { number: 4, label: 'Startup' },
   { number: 5, label: 'Eureka!' },
 ];
+
+const contentVariants: Variants = {
+  hidden: { opacity: 0, x: 28 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.32, ease: 'easeOut' } },
+  exit: { opacity: 0, x: -28, transition: { duration: 0.18, ease: 'easeIn' } },
+};
 
 export const Registration: React.FC = () => {
   const navigate = useNavigate();
@@ -102,16 +109,36 @@ export const Registration: React.FC = () => {
         />
 
         {/* Wizard Main Card */}
-        <div className="reg-card">
-          {/* Step Content */}
-          <div className="reg-step-content animate-fade-in-up" key={reg.currentStep}>
-            {renderStep()}
+        <motion.div
+          className="reg-card"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+        >
+          {/* Step Content with AnimatePresence */}
+          <div className="reg-step-content-wrap">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={reg.currentStep}
+                variants={contentVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="reg-step-content"
+              >
+                {renderStep()}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           {/* Navigation */}
           <div className="reg-nav">
             {/* Top: Primary Action (Continue / Review Application) */}
-            <div className="reg-nav__top">
+            <motion.div
+              className="reg-nav__top"
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+            >
               {reg.currentStep < 5 ? (
                 <Button variant="primary" fullWidth onClick={reg.nextStep}>
                   Continue
@@ -130,27 +157,31 @@ export const Registration: React.FC = () => {
                   Review Application
                 </Button>
               )}
-            </div>
+            </motion.div>
 
             {/* Bottom Row: Left - Previous, Right - Save Draft */}
             <div className="reg-nav__bottom">
               <div className="reg-nav__bottom-left">
                 {reg.currentStep > 1 ? (
-                  <Button variant="ghost" onClick={reg.prevStep}>
-                    Previous
-                  </Button>
+                  <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                    <Button variant="ghost" onClick={reg.prevStep}>
+                      Previous
+                    </Button>
+                  </motion.div>
                 ) : (
                   <div />
                 )}
               </div>
               <div className="reg-nav__bottom-right">
-                <Button variant="ghost" onClick={() => reg.saveDraft()}>
-                  Save Draft
-                </Button>
+                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                  <Button variant="ghost" onClick={() => reg.saveDraft()}>
+                    Save Draft
+                  </Button>
+                </motion.div>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
