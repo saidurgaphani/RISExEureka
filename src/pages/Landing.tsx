@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Users, Lightbulb,
   Copy, Check, Clock,
@@ -15,6 +17,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import './Landing.css';
 
+gsap.registerPlugin(ScrollTrigger);
+
 const NEC_ID = 'NEC2685106';
 
 export const Landing: React.FC = () => {
@@ -22,6 +26,126 @@ export const Landing: React.FC = () => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [teamStatus, setTeamStatus] = useState<'loading' | 'registered' | 'not_registered'>('loading');
+  const landingRef = useRef<HTMLDivElement>(null);
+
+  // GSAP ScrollTrigger & Timeline Animations
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !landingRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // 1. Hero Entrance Timeline
+      const heroTl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.85 } });
+      heroTl
+        .from('.landing__banner', { y: -20, opacity: 0, duration: 0.5 })
+        .from('.hero__title', { y: 28, opacity: 0, duration: 0.75 }, '-=0.25')
+        .from('.hero__tagline', { y: 18, opacity: 0, duration: 0.55 }, '-=0.45')
+        .from('.hero__description', { y: 18, opacity: 0, duration: 0.55 }, '-=0.35')
+        .from('.hero__actions', { y: 18, opacity: 0, scale: 0.98, duration: 0.55 }, '-=0.35')
+        .from('.hero__deadline', { opacity: 0, duration: 0.45 }, '-=0.25');
+
+      // 2. How It Works Pipeline Grid
+      const pipelineTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#how-it-works',
+          start: 'top 78%',
+          toggleActions: 'play none none none',
+        },
+        defaults: { ease: 'power3.out', duration: 0.75 },
+      });
+
+      pipelineTl
+        .from('#how-it-works .section__header', { y: 28, opacity: 0 })
+        .from('#how-it-works .pipeline-card', {
+          y: 35,
+          opacity: 0,
+          stagger: 0.12,
+          duration: 0.65,
+        }, '-=0.35');
+
+      // 3. Eligibility Grid
+      const eligibilityTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#eligibility',
+          start: 'top 78%',
+          toggleActions: 'play none none none',
+        },
+        defaults: { ease: 'power3.out', duration: 0.75 },
+      });
+
+      eligibilityTl
+        .from('#eligibility .section__header', { y: 28, opacity: 0 })
+        .from('#eligibility .eligibility__tile', {
+          y: 30,
+          opacity: 0,
+          stagger: 0.1,
+          duration: 0.6,
+        }, '-=0.35');
+
+      // 4. Official NEC Notice Box
+      const necTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#nec-notice',
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+        },
+        defaults: { ease: 'power3.out', duration: 0.75 },
+      });
+
+      necTl
+        .from('#nec-notice .nec-notice__content', { x: -25, opacity: 0 })
+        .from('#nec-notice .nec-notice__id-box', { x: 25, opacity: 0, scale: 0.98 }, '-=0.45');
+
+      // 5. Timeline Section
+      const timelineTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '.timeline',
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+        },
+        defaults: { ease: 'power3.out', duration: 0.7 },
+      });
+
+      timelineTl
+        .from('.timeline__item', {
+          y: 25,
+          opacity: 0,
+          stagger: 0.14,
+        });
+
+      // 6. FAQ Section
+      const faqTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#faq',
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+        },
+        defaults: { ease: 'power3.out', duration: 0.7 },
+      });
+
+      faqTl
+        .from('#faq .section__header', { y: 25, opacity: 0 })
+        .from('#faq .faq__wrapper', { y: 20, opacity: 0 }, '-=0.35');
+
+      // 7. Final Call to Action
+      const ctaTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '.landing__section--cta',
+          start: 'top 85%',
+          toggleActions: 'play none none none',
+        },
+        defaults: { ease: 'power3.out', duration: 0.75 },
+      });
+
+      ctaTl
+        .from('.final-cta__title', { y: 25, opacity: 0 })
+        .from('.final-cta__subtitle', { y: 18, opacity: 0 }, '-=0.45')
+        .from('.final-cta button, .final-cta a, .final-cta .btn-with-icon-root', { y: 18, opacity: 0, scale: 0.98 }, '-=0.35');
+
+    }, landingRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     if (loading) return;
@@ -116,7 +240,7 @@ export const Landing: React.FC = () => {
       : 'Register Your Team';
 
   return (
-    <div className="landing">
+    <div className="landing" ref={landingRef}>
       {/* Promo Banner */}
       <div className="landing__banner">
         <div className="container">
