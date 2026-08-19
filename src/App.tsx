@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -24,6 +24,7 @@ import { AdminExport } from './pages/admin/AdminExport';
 import { AdminSettings } from './pages/admin/AdminSettings';
 
 import { JudgePortal } from './pages/judge/JudgePortal';
+import { NotFound } from './pages/NotFound';
 import { SmoothScroll } from './components/layout/SmoothScroll';
 
 export function App() {
@@ -79,11 +80,14 @@ export function App() {
             <Route
               path="/judge"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute requiredRole="judge">
                   <JudgePortal />
                 </ProtectedRoute>
               }
             />
+
+            {/* 404 Error Page */}
+            <Route path="/404" element={<NotFound />} />
           </Route>
 
           {/* Admin Routes with AppLayout (hides participant footer on admin console) */}
@@ -131,8 +135,8 @@ export function App() {
             />
           </Route>
 
-          {/* Catch-all */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Catch-all for any unknown or out-of-website route -> 404 */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </SmoothScroll>

@@ -27,13 +27,17 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
   }
 
   if (!user) {
-    const loginPath = requiredRole === 'admin' ? '/admin/login' : '/login';
-    return <Navigate to={loginPath} state={{ from: location }} replace />;
+    if (requiredRole === 'admin') {
+      return <Navigate to="/404" replace />;
+    }
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (requiredRole && appUser?.role !== requiredRole) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/404" replace />;
   }
 
   return <>{children}</>;
 };
+
+export default ProtectedRoute;
