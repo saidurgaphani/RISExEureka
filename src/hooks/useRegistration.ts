@@ -461,7 +461,7 @@ export function useRegistration() {
     formDataRef.current = formData;
   }, [formData]);
 
-  // Update form data without debounced timer
+  // Update form data and clear active field errors on input
   const updateFormData = useCallback(
     <K extends keyof RegistrationFormData>(section: K, data: Partial<RegistrationFormData[K]>) => {
       setFormData(prev => {
@@ -472,6 +472,40 @@ export function useRegistration() {
         formDataRef.current = updated;
         return updated;
       });
+
+      // Clear errors for fields that have been updated
+      setErrors(prevErrors => {
+        if (!prevErrors || Object.keys(prevErrors).length === 0) return prevErrors;
+        const newErrors = { ...prevErrors };
+
+        Object.keys(data).forEach(key => {
+          delete newErrors[key];
+
+          // Handle declarations object in eureka step
+          if (key === 'declarations' && typeof (data as any).declarations === 'object') {
+            const decls = (data as any).declarations;
+            Object.keys(decls).forEach(declKey => {
+              if (decls[declKey] === true) {
+                delete newErrors[declKey];
+              }
+            });
+          }
+        });
+
+        // Handle specific conditional field clears
+        if ((data as any).participantType && (data as any).participantType !== 'other') {
+          delete newErrors.participantTypeOther;
+        }
+        if ((data as any).startupDomain && (data as any).startupDomain !== 'other') {
+          delete newErrors.startupDomainOther;
+        }
+        if ((data as any).isStudent === false) {
+          delete newErrors.yearOfStudy;
+        }
+
+        return newErrors;
+      });
+
       setAutosaveStatus('idle');
     },
     []
@@ -483,6 +517,19 @@ export function useRegistration() {
       formDataRef.current = updated;
       return updated;
     });
+
+    setErrors(prevErrors => {
+      if (!prevErrors || Object.keys(prevErrors).length === 0) return prevErrors;
+      const newErrors = { ...prevErrors };
+      members.forEach((m, idx) => {
+        const prefix = `member${idx + 2}`;
+        if (m.fullName && m.fullName.trim().length > 0) delete newErrors[`${prefix}_fullName`];
+        if (m.email && m.email.trim().length > 0) delete newErrors[`${prefix}_email`];
+        if (m.phone && m.phone.trim().length > 0) delete newErrors[`${prefix}_phone`];
+      });
+      return newErrors;
+    });
+
     setAutosaveStatus('idle');
   }, []);
 
