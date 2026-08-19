@@ -215,7 +215,7 @@ export function validateStep5(data: EurekaData): StepErrors {
 type AutosaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 export function useRegistration() {
-  const { user } = useAuth();
+  const { user, appUser } = useAuth();
   const [formData, setFormData] = useState<RegistrationFormData>(initialFormData);
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -227,6 +227,8 @@ export function useRegistration() {
   const [eventId, setEventId] = useState<string | null>(null);
   const [registrationId, setRegistrationId] = useState<string | null>(null);
   const [isDeadlinePassed, setIsDeadlinePassed] = useState(false);
+
+  const currentUserId = appUser?.id || user?.uid;
 
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -256,14 +258,14 @@ export function useRegistration() {
       teamLeader: {
         ...prev.teamLeader,
         email: user.email || prev.teamLeader.email || '',
-        fullName: prev.teamLeader.fullName || (user.user_metadata?.full_name as string) || '',
+        fullName: prev.teamLeader.fullName || user.displayName || appUser?.full_name || '',
       },
     }));
-  }, [user]);
+  }, [user, appUser]);
 
   // Load existing draft
   useEffect(() => {
-    if (!user || !eventId) return;
+    if (!currentUserId || !eventId) return;
 
     const loadDraft = async () => {
       setLoading(true);
@@ -271,9 +273,9 @@ export function useRegistration() {
       const { data: team } = await supabase
         .from('teams')
         .select('*')
-        .eq('leader_user_id', user.id)
+        .eq('leader_user_id', currentUserId)
         .eq('event_id', eventId)
-        .single();
+        .maybeSingle();
 
       if (team) {
         setTeamId(team.id);
@@ -305,8 +307,8 @@ export function useRegistration() {
           setFormData(prev => ({
             ...prev,
             teamLeader: {
-              fullName: leader.full_name || (user.user_metadata?.full_name as string) || '',
-              email: user.email || leader.email || '',
+              fullName: leader.full_name || user?.displayName || appUser?.full_name || '',
+              email: user?.email || leader.email || '',
               phone: leader.phone || '',
               college: leader.college || '',
               isStudent: leader.is_student,
@@ -320,8 +322,8 @@ export function useRegistration() {
             ...prev,
             teamLeader: {
               ...prev.teamLeader,
-              email: user.email || '',
-              fullName: prev.teamLeader.fullName || (user.user_metadata?.full_name as string) || '',
+              email: user?.email || '',
+              fullName: prev.teamLeader.fullName || user?.displayName || appUser?.full_name || '',
             },
           }));
         }
@@ -447,7 +449,7 @@ export function useRegistration() {
 
   // Save Draft to Supabase
   const saveDraft = async (): Promise<string | null> => {
-    if (!user || !eventId) return null;
+    if (!currentUserId || !eventId) return null;
     setAutosaveStatus('saving');
 
     try {
@@ -460,7 +462,7 @@ export function useRegistration() {
         startup_stage: (td.startupStage || 'idea') as StartupStage,
         startup_domain: (td.startupDomain || 'other') as StartupDomain,
         startup_domain_other: td.startupDomainOther || null,
-        leader_user_id: user.id,
+        leader_user_id: currentUserId,
         event_id: eventId,
       };
 
@@ -471,7 +473,7 @@ export function useRegistration() {
         const { data: existingTeam } = await supabase
           .from('teams')
           .select('id')
-          .eq('leader_user_id', user.id)
+          .eq('leader_user_id', currentUserId)
           .eq('event_id', eventId)
           .maybeSingle();
 
@@ -502,12 +504,12 @@ export function useRegistration() {
 
       // Save leader as member 1
       const tl = formData.teamLeader;
-      if (tl.fullName || tl.email || user.email) {
+      if (tl.fullName || tl.email || user?.email) {
         const { error: leaderErr } = await supabase.from('team_members').upsert({
           team_id: currentTeamId,
           member_number: 1,
-          full_name: tl.fullName || user.user_metadata?.full_name || 'Leader',
-          email: tl.email || user.email || '',
+          full_name: tl.fullName || user?.displayName || appUser?.full_name || 'Leader',
+          email: tl.email || user?.email || '',
           phone: tl.phone || '',
           college: tl.college || null,
           is_student: tl.isStudent !== false,

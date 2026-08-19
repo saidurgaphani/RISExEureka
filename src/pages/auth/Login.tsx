@@ -46,30 +46,24 @@ export const Login: React.FC = () => {
       }
     } else {
       // Check if user is admin, judge, or participant
-      const { data: sessionData } = await supabase.auth.getSession();
-      const currentUserId = sessionData?.session?.user?.id;
-      if (currentUserId) {
-        const { data: userProfile } = await supabase
-          .from('users')
-          .select('role')
-          .eq('id', currentUserId)
-          .single();
+      const { data: userProfile } = await supabase
+        .from('users')
+        .select('role')
+        .eq('email', cleanEmail)
+        .maybeSingle();
 
-        if (userProfile?.role === 'admin') {
-          navigate('/admin', { replace: true });
-          return;
-        }
+      if (userProfile?.role === 'admin') {
+        navigate('/admin', { replace: true });
+        return;
+      }
 
-        if (userProfile?.role === 'judge') {
-          navigate('/judge', { replace: true });
-          return;
-        }
+      if (userProfile?.role === 'judge') {
+        navigate('/judge', { replace: true });
+        return;
+      }
 
-        if (from && from !== '/login' && from !== '/signup') {
-          navigate(from, { replace: true });
-        } else {
-          navigate('/', { replace: true });
-        }
+      if (from && from !== '/login' && from !== '/signup') {
+        navigate(from, { replace: true });
       } else {
         navigate('/', { replace: true });
       }

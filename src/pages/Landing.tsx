@@ -18,14 +18,16 @@ import './Landing.css';
 const NEC_ID = 'NEC2685106';
 
 export const Landing: React.FC = () => {
-  const { user, loading } = useAuth();
+  const { user, appUser, loading } = useAuth();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [teamStatus, setTeamStatus] = useState<'loading' | 'registered' | 'not_registered'>('loading');
 
+  const currentUserId = appUser?.id || user?.uid;
+
   useEffect(() => {
     if (loading) return;
-    if (!user) {
+    if (!currentUserId) {
       setTeamStatus('not_registered');
       return;
     }
@@ -35,7 +37,7 @@ export const Landing: React.FC = () => {
         const { data, error } = await supabase
           .from('teams')
           .select('id, application_status')
-          .eq('leader_user_id', user.id)
+          .eq('leader_user_id', currentUserId)
           .maybeSingle();
 
         if (!error && data && data.application_status !== 'draft') {
@@ -49,7 +51,7 @@ export const Landing: React.FC = () => {
     };
 
     checkTeamStatus();
-  }, [user, loading]);
+  }, [currentUserId, loading]);
 
   const copyNecId = async () => {
     await navigator.clipboard.writeText(NEC_ID);

@@ -1,16 +1,26 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signOut as firebaseSignOut,
+  onAuthStateChanged,
+  updateProfile,
+} from 'firebase/auth';
+import type { User as FirebaseUser } from 'firebase/auth';
+import { auth } from '../lib/firebase';
 import { supabase } from '../lib/supabase';
 import type { User as AppUser, UserRole } from '../lib/database.types';
-import type { User as SupabaseUser, Session } from '@supabase/supabase-js';
 
 interface AuthContextType {
-  user: SupabaseUser | null;
+  user: FirebaseUser | null;
   appUser: AppUser | null;
-  session: Session | null;
   loading: boolean;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null; needsEmailConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  resendVerificationEmail: (email: string) => Promise<{ error: string | null }>;
+  resendVerificationEmail: (email?: string) => Promise<{ error: string | null }>;
+  resetPassword: (email: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
   isJudge: boolean;
@@ -25,107 +35,178 @@ export const useAuth = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const [user, setUser] = useState<FirebaseUser | null>(null);
   const [appUser, setAppUser] = useState<AppUser | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchAppUser = async (userId: string) => {
-    const { data } = await supabase
-      .from('users')
-      .select('*')
-      .eq('id', userId)
-      .single();
-    setAppUser(data as AppUser | null);
+  // Sync / Fetch user profile from Supabase
+  const syncAndFetchAppUser = async (firebaseUser: FirebaseUser) => {
+    try {
+      // 1. Try to fetch existing user profile by email or ID
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('*')
+        .eq('email', firebaseUser.email || '')
+        .maybeSingle();
+
+      if (existingUser) {
+        setAppUser(existingUser as AppUser);
+      } else {
+        // 2. If not found, insert new profile
+        const newUser: Partial<AppUser> = {
+          email: firebaseUser.email || '',
+          full_name: firebaseUser.displayName || 'Participant',
+          role: 'participant' as UserRole,
+        };
+
+        const { data: createdUser } = await supabase
+          .from('users')
+          .insert(newUser)
+          .select()
+          .single();
+
+        if (createdUser) {
+          setAppUser(createdUser as AppUser);
+        }
+      }
+    } catch (err) {
+      console.error('Error syncing user profile:', err);
+    }
   };
 
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
-      setSession(s);
-      setUser(s?.user ?? null);
-      if (s?.user) {
-        fetchAppUser(s.user.id);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setUser(firebaseUser);
+      if (firebaseUser) {
+        await syncAndFetchAppUser(firebaseUser);
+      } else {
+        setAppUser(null);
       }
       setLoading(false);
     });
 
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, s) => {
-        setSession(s);
-        setUser(s?.user ?? null);
-        if (s?.user) {
-          await fetchAppUser(s.user.id);
-        } else {
-          setAppUser(null);
-        }
-        setLoading(false);
-      }
-    );
-
-    return () => subscription.unsubscribe();
+    return () => unsubscribe();
   }, []);
 
+  // Sign up with Firebase & send email verification link
   const signUp = async (email: string, password: string, fullName: string) => {
-    const redirectUrl = `${window.location.origin}/login`;
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          full_name: fullName,
-          role: 'participant',
-        },
-      },
-    });
-    if (error) return { error: error.message };
-
-    if (data.user) {
-      // Upsert user profile in our users table as client safeguard
-      const { error: profileError } = await supabase
-        .from('users')
-        .upsert({
-          id: data.user.id,
-          email: email,
-          full_name: fullName,
-          role: 'participant' as UserRole,
-        });
-
-      if (profileError) {
-        console.warn('Profile client upsert warning:', profileError);
+    try {
+      const cleanEmail = email.trim().toLowerCase();
+      const userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      
+      // Update display name
+      if (fullName) {
+        await updateProfile(userCredential.user, { displayName: fullName });
       }
+
+      // Send Firebase email verification
+      const actionCodeSettings = {
+        url: `${window.location.origin}/login`,
+        handleCodeInApp: true,
+      };
+      await sendEmailVerification(userCredential.user, actionCodeSettings);
+
+      // Create profile in database
+      await supabase.from('users').upsert({
+        email: cleanEmail,
+        full_name: fullName,
+        role: 'participant' as UserRole,
+      }, { onConflict: 'email' });
+
+      // Sign out until verified
+      await firebaseSignOut(auth);
+      setUser(null);
+      setAppUser(null);
+
+      return { error: null, needsEmailConfirmation: true };
+    } catch (err: any) {
+      console.error('Firebase SignUp Error:', err);
+      let errorMsg = 'Failed to create account.';
+      if (err.code === 'auth/email-already-in-use') {
+        errorMsg = 'This email is already registered. Please log in.';
+      } else if (err.code === 'auth/weak-password') {
+        errorMsg = 'Password should be at least 6 characters.';
+      } else if (err.code === 'auth/invalid-email') {
+        errorMsg = 'Please enter a valid email address.';
+      } else if (err.message) {
+        errorMsg = err.message;
+      }
+      return { error: errorMsg };
     }
-
-    const needsEmailConfirmation = !data.session && !!data.user;
-    return { error: null, needsEmailConfirmation };
   };
 
+  // Sign in with Firebase and enforce email verification
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-    return { error: null };
+    try {
+      const cleanEmail = email.trim().toLowerCase();
+      const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, password);
+
+      // Check if email is verified
+      if (!userCredential.user.emailVerified) {
+        return {
+          error: 'Email not confirmed. Please check your inbox and confirm your email before logging in.',
+        };
+      }
+
+      await syncAndFetchAppUser(userCredential.user);
+      return { error: null };
+    } catch (err: any) {
+      console.error('Firebase SignIn Error:', err);
+      let errorMsg = 'Invalid email or password.';
+      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+        errorMsg = 'Invalid email or password.';
+      } else if (err.code === 'auth/too-many-requests') {
+        errorMsg = 'Access to this account has been temporarily disabled due to many failed login attempts. Please reset your password or try again later.';
+      } else if (err.message) {
+        errorMsg = err.message;
+      }
+      return { error: errorMsg };
+    }
   };
 
-  const resendVerificationEmail = async (email: string) => {
-    const redirectUrl = `${window.location.origin}/login`;
-    const { error } = await supabase.auth.resend({
-      type: 'signup',
-      email: email.trim().toLowerCase(),
-      options: {
-        emailRedirectTo: redirectUrl,
-      },
-    });
-    if (error) return { error: error.message };
-    return { error: null };
+  // Resend verification email link
+  const resendVerificationEmail = async (targetEmail?: string) => {
+    try {
+      const actionCodeSettings = {
+        url: `${window.location.origin}/login`,
+        handleCodeInApp: true,
+      };
+
+      if (auth.currentUser) {
+        await sendEmailVerification(auth.currentUser, actionCodeSettings);
+        return { error: null };
+      }
+
+      if (targetEmail) {
+        // If not currently signed in, send password reset / verification notice
+        await sendPasswordResetEmail(auth, targetEmail.trim().toLowerCase(), actionCodeSettings);
+      }
+      return { error: null };
+    } catch (err: any) {
+      console.error('Firebase Resend Verification Error:', err);
+      return { error: err?.message || 'Failed to resend confirmation email.' };
+    }
+  };
+
+  // Password reset email
+  const resetPassword = async (email: string) => {
+    try {
+      const actionCodeSettings = {
+        url: `${window.location.origin}/login`,
+        handleCodeInApp: true,
+      };
+      await sendPasswordResetEmail(auth, email.trim().toLowerCase(), actionCodeSettings);
+      return { error: null };
+    } catch (err: any) {
+      console.error('Firebase Reset Password Error:', err);
+      return { error: err?.message || 'Failed to send password reset email.' };
+    }
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await firebaseSignOut(auth);
     setUser(null);
     setAppUser(null);
-    setSession(null);
   };
 
   const isAdmin = appUser?.role === 'admin';
@@ -135,11 +216,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider value={{
       user,
       appUser,
-      session,
       loading,
       signUp,
       signIn,
       resendVerificationEmail,
+      resetPassword,
       signOut,
       isAdmin,
       isJudge,
@@ -148,3 +229,5 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     </AuthContext.Provider>
   );
 };
+
+export default AuthContext;

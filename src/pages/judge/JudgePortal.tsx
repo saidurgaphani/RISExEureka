@@ -30,11 +30,13 @@ const CRITERIA = [
 ] as const;
 
 export const JudgePortal: React.FC = () => {
-  const { user } = useAuth();
+  const { user, appUser } = useAuth();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [teams, setTeams] = useState<EnrichedJudgeTeam[]>([]);
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
+
+  const currentJudgeId = appUser?.id || user?.uid;
 
   // Rubric scores (1 to 10 for each criteria)
   const [rubricScores, setRubricScores] = useState<Record<string, number>>({
@@ -138,7 +140,7 @@ export const JudgePortal: React.FC = () => {
         .from('scores')
         .upsert({
           team_id: selectedTeamId,
-          judge_id: user.id,
+          judge_id: currentJudgeId,
           problem_need: rubricScores.problem_need,
           innovation_usp: rubricScores.innovation_usp,
           solution: rubricScores.solution,
@@ -157,7 +159,7 @@ export const JudgePortal: React.FC = () => {
       if (strengths.trim() || improvements.trim() || generalFeedback.trim()) {
         await supabase.from('feedback').insert({
           team_id: selectedTeamId,
-          judge_id: user.id,
+          judge_id: currentJudgeId,
           strengths: strengths.trim() || null,
           areas_for_improvement: improvements.trim() || null,
           general_feedback: generalFeedback.trim() || null,

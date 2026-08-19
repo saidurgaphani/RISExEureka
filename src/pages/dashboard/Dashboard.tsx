@@ -20,7 +20,7 @@ import type {
 import './Dashboard.css';
 
 export const Dashboard: React.FC = () => {
-  const { user } = useAuth();
+  const { user, appUser } = useAuth();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -39,8 +39,10 @@ export const Dashboard: React.FC = () => {
   const [updatingEureka, setUpdatingEureka] = useState(false);
   const [eurekaUpdateSuccess, setEurekaUpdateSuccess] = useState(false);
 
+  const currentUserId = appUser?.id || user?.uid;
+
   const fetchDashboardData = async () => {
-    if (!user) return;
+    if (!currentUserId) return;
     setLoading(true);
 
     try {
@@ -48,8 +50,8 @@ export const Dashboard: React.FC = () => {
       const { data: teamData } = await supabase
         .from('teams')
         .select('*')
-        .eq('leader_user_id', user.id)
-        .single();
+        .eq('leader_user_id', currentUserId)
+        .maybeSingle();
 
       if (teamData) {
         const t = teamData as unknown as Team;
