@@ -350,7 +350,7 @@ export function useRegistration() {
           .from('startup_profiles')
           .select('*')
           .eq('team_id', team.id)
-          .single();
+          .maybeSingle();
 
         if (profile) {
           setFormData(prev => ({
@@ -376,7 +376,7 @@ export function useRegistration() {
           .from('eureka_verifications')
           .select('*')
           .eq('team_id', team.id)
-          .single();
+          .maybeSingle();
 
         if (eureka) {
           setFormData(prev => ({
@@ -397,7 +397,7 @@ export function useRegistration() {
           .from('declarations')
           .select('*')
           .eq('team_id', team.id)
-          .single();
+          .maybeSingle();
 
         if (decl) {
           setFormData(prev => ({
