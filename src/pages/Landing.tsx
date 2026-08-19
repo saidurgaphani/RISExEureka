@@ -37,111 +37,187 @@ export const Landing: React.FC = () => {
       // 1. Hero Entrance Timeline
       const heroTl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.85 } });
       heroTl
-        .from('.landing__banner', { y: -20, opacity: 0, duration: 0.5 })
-        .from('.hero__title', { y: 28, opacity: 0, duration: 0.75 }, '-=0.25')
-        .from('.hero__tagline', { y: 18, opacity: 0, duration: 0.55 }, '-=0.45')
-        .from('.hero__description', { y: 18, opacity: 0, duration: 0.55 }, '-=0.35')
-        .from('.hero__actions', { y: 18, opacity: 0, scale: 0.98, duration: 0.55 }, '-=0.35')
-        .from('.hero__deadline', { opacity: 0, duration: 0.45 }, '-=0.25');
+        .fromTo('.landing__banner', { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 })
+        .fromTo('.hero__title', { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75 }, '-=0.25')
+        .fromTo('.hero__tagline', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55 }, '-=0.45')
+        .fromTo('.hero__description', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55 }, '-=0.35')
+        .fromTo('.hero__actions', { y: 18, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, duration: 0.55 }, '-=0.35')
+        .fromTo('.hero__deadline', { opacity: 0 }, { opacity: 1, duration: 0.45 }, '-=0.25');
 
       // 2. How It Works Pipeline Grid
-      const pipelineTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#how-it-works',
-          start: 'top 78%',
-          toggleActions: 'play none none none',
-        },
-        defaults: { ease: 'power3.out', duration: 0.75 },
-      });
+      gsap.fromTo(
+        '#how-it-works .section__header',
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#how-it-works',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
 
-      pipelineTl
-        .from('#how-it-works .section__header', { y: 28, opacity: 0 })
-        .from('#how-it-works .pipeline-card', {
-          y: 35,
-          opacity: 0,
+      gsap.fromTo(
+        '#how-it-works .pipeline-card',
+        { y: 35, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
           stagger: 0.12,
-          duration: 0.65,
-        }, '-=0.35');
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#how-it-works',
+            start: 'top 80%',
+            once: true,
+          },
+        }
+      );
 
       // 3. Eligibility Grid
-      const eligibilityTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#eligibility',
-          start: 'top 78%',
-          toggleActions: 'play none none none',
-        },
-        defaults: { ease: 'power3.out', duration: 0.75 },
-      });
+      gsap.fromTo(
+        '#eligibility .section__header',
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#eligibility',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
 
-      eligibilityTl
-        .from('#eligibility .section__header', { y: 28, opacity: 0 })
-        .from('#eligibility .eligibility__tile', {
-          y: 30,
-          opacity: 0,
+      gsap.fromTo(
+        '#eligibility .eligibility__tile',
+        { y: 30, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
           stagger: 0.1,
-          duration: 0.6,
-        }, '-=0.35');
+          duration: 0.65,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#eligibility',
+            start: 'top 80%',
+            once: true,
+          },
+        }
+      );
 
       // 4. Official NEC Notice Box
-      const necTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#nec-notice',
-          start: 'top 80%',
-          toggleActions: 'play none none none',
-        },
-        defaults: { ease: 'power3.out', duration: 0.75 },
-      });
+      gsap.fromTo(
+        '#nec-notice .nec-notice__content',
+        { x: -25, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.75,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#nec-notice',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
 
-      necTl
-        .from('#nec-notice .nec-notice__content', { x: -25, opacity: 0 })
-        .from('#nec-notice .nec-notice__id-box', { x: 25, opacity: 0, scale: 0.98 }, '-=0.45');
+      gsap.fromTo(
+        '#nec-notice .nec-notice__id-box',
+        { x: 25, opacity: 0, scale: 0.98 },
+        {
+          x: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.75,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#nec-notice',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
 
       // 5. Timeline Section
-      const timelineTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '.timeline',
-          start: 'top 80%',
-          toggleActions: 'play none none none',
-        },
-        defaults: { ease: 'power3.out', duration: 0.7 },
-      });
-
-      timelineTl
-        .from('.timeline__item', {
-          y: 25,
-          opacity: 0,
+      gsap.fromTo(
+        '.timeline__item',
+        { y: 25, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
           stagger: 0.14,
-        });
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.timeline',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
 
       // 6. FAQ Section
-      const faqTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#faq',
-          start: 'top 80%',
-          toggleActions: 'play none none none',
-        },
-        defaults: { ease: 'power3.out', duration: 0.7 },
-      });
+      gsap.fromTo(
+        '#faq .section__header',
+        { y: 25, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#faq',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
 
-      faqTl
-        .from('#faq .section__header', { y: 25, opacity: 0 })
-        .from('#faq .faq__wrapper', { y: 20, opacity: 0 }, '-=0.35');
+      gsap.fromTo(
+        '#faq .faq__wrapper',
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#faq',
+            start: 'top 82%',
+            once: true,
+          },
+        }
+      );
 
       // 7. Final Call to Action
-      const ctaTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '.landing__section--cta',
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        },
-        defaults: { ease: 'power3.out', duration: 0.75 },
-      });
+      gsap.fromTo(
+        '.final-cta',
+        { y: 30, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.landing__section--cta',
+            start: 'top 90%',
+            once: true,
+          },
+        }
+      );
 
-      ctaTl
-        .from('.final-cta__title', { y: 25, opacity: 0 })
-        .from('.final-cta__subtitle', { y: 18, opacity: 0 }, '-=0.45')
-        .from('.final-cta button, .final-cta a, .final-cta .btn-with-icon-root', { y: 18, opacity: 0, scale: 0.98 }, '-=0.35');
-
+      // Recalculate all trigger positions once DOM & images load
+      ScrollTrigger.refresh();
+      setTimeout(() => ScrollTrigger.refresh(), 200);
+      setTimeout(() => ScrollTrigger.refresh(), 600);
     }, landingRef);
 
     return () => ctx.revert();
