@@ -56,11 +56,6 @@ export const SignUp: React.FC = () => {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-header">
-          <div className="auth-logo">
-            <span className="auth-logo__text">RISE</span>
-            <span className="auth-logo__accent">×</span>
-            <span className="auth-logo__text">Eureka!</span>
-          </div>
           <h1 className="auth-title">Create your account</h1>
           <p className="auth-subtitle">Apply to pitch your startup at Eureka! 2026</p>
         </div>
