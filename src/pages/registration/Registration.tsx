@@ -105,7 +105,6 @@ export const Registration: React.FC = () => {
           steps={STEPS}
           currentStep={reg.currentStep}
           completedSteps={reg.completedSteps}
-          onStepClick={reg.goToStep}
         />
 
         {/* Wizard Main Card */}

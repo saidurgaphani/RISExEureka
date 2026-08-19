@@ -12,13 +12,14 @@
   box-sizing: border-box;
 }
 
-/* Outer card container for the wizard */
+/* Outer card container for the wizard (60-70% width on laptop/desktop) */
 .reg-container {
-  max-width: 720px;
+  width: 68%;
+  max-width: 960px;
+  min-width: 320px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
   box-sizing: border-box;
-  width: 100%;
 }
 
 .reg-card {
@@ -26,7 +27,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 24px;
   box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 4px 12px -2px rgba(0, 0, 0, 0.02);
-  padding: 36px 32px;
+  padding: 44px 48px;
   position: relative;
   box-sizing: border-box;
   width: 100%;
@@ -34,11 +35,34 @@
   overflow: hidden;
 }
 
+@media (max-width: 1024px) {
+  .reg-container {
+    width: 82%;
+    max-width: 840px;
+    padding: 0 16px;
+  }
+  .reg-card {
+    padding: 36px 32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .reg-container {
+    width: 92%;
+    padding: 0 12px;
+  }
+  .reg-card {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+}
+
 @media (max-width: 640px) {
   .registration {
     padding: 16px 0 48px;
   }
   .reg-container {
+    width: 100%;
     padding: 0 8px;
   }
   .reg-card {
@@ -80,36 +104,6 @@
   font-size: 0.9375rem;
   color: #64748b;
   margin: 0;
-}
-
-/* Autosave bar */
-.reg-autosave {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: 24px;
-  margin: 12px 0 20px;
-}
-
-.reg-autosave__status {
-  font-size: 0.75rem;
-  color: #94a3b8;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-weight: 500;
-}
-
-.reg-autosave__status--saved {
-  color: #16a34a;
-  background: #f0fdf4;
-  padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid #dcfce7;
-}
-
-.reg-autosave__status--error {
-  color: #dc2626;
 }
 
 /* Step Content Section */
