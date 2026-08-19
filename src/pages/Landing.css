@@ -17,6 +17,21 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-xs);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .landing__banner {
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+  .landing__banner-text {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .landing__banner-text svg {
+    width: 12px;
+    height: 12px;
+  }
 }
 
 /* Hero */
