@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  Stepper,
-  StepperIndicator,
-  StepperItem,
-  StepperSeparator,
-  StepperTitle,
-  StepperTrigger,
-} from './stepper';
+import { Check } from 'lucide-react';
 import './StepIndicator.css';
 
 interface Step {
@@ -28,38 +21,96 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
   onStepClick,
 }) => {
   return (
-    <div className="step-indicator-container">
-      <Stepper value={currentStep} onValueChange={onStepClick} className="w-full items-center">
+    <div className="step-indicator-root">
+      {/* Desktop Stepper with labels */}
+      <div className="step-indicator-desktop">
         {steps.map((step, index) => {
           const isCompleted = completedSteps.includes(step.number) || step.number < currentStep;
+          const isCurrent = step.number === currentStep;
           const isClickable = Boolean(
             onStepClick && (isCompleted || step.number <= Math.max(...completedSteps, currentStep))
           );
 
           return (
-            <StepperItem
-              key={step.number}
-              step={step.number}
-              completed={isCompleted}
-              disabled={!isClickable}
-              className={index < steps.length - 1 ? '[&:not(:last-child)]:flex-1' : ''}
-            >
-              <StepperTrigger className="cursor-pointer">
-                <StepperIndicator />
-                <StepperTitle className="step-indicator-title">
-                  {step.label}
-                </StepperTitle>
-              </StepperTrigger>
-              {index < steps.length - 1 && <StepperSeparator />}
-            </StepperItem>
+            <React.Fragment key={step.number}>
+              <button
+                type="button"
+                className={`step-btn ${isCurrent ? 'step-btn--active' : ''} ${
+                  isCompleted ? 'step-btn--completed' : ''
+                } ${isClickable ? 'step-btn--clickable' : ''}`}
+                onClick={() => isClickable && onStepClick?.(step.number)}
+                disabled={!isClickable}
+              >
+                <span className="step-circle">
+                  {isCompleted ? (
+                    <Check size={14} strokeWidth={2.8} className="step-check" />
+                  ) : (
+                    <span>{step.number}</span>
+                  )}
+                </span>
+                <span className="step-label">{step.label}</span>
+              </button>
+
+              {index < steps.length - 1 && (
+                <div
+                  className={`step-line ${
+                    completedSteps.includes(step.number) || step.number < currentStep
+                      ? 'step-line--completed'
+                      : ''
+                  }`}
+                />
+              )}
+            </React.Fragment>
           );
         })}
-      </Stepper>
+      </div>
 
-      {/* Mobile status */}
-      <p className="step-indicator-mobile-status" role="region" aria-live="polite">
-        Step {currentStep} of {steps.length}: <strong>{steps[currentStep - 1]?.label}</strong>
-      </p>
+      {/* Mobile Optimized Stepper (Circles + Flexible Lines + Text Below) */}
+      <div className="step-indicator-mobile">
+        <div className="step-indicator-mobile__row">
+          {steps.map((step, index) => {
+            const isCompleted = completedSteps.includes(step.number) || step.number < currentStep;
+            const isCurrent = step.number === currentStep;
+            const isClickable = Boolean(
+              onStepClick && (isCompleted || step.number <= Math.max(...completedSteps, currentStep))
+            );
+
+            return (
+              <React.Fragment key={step.number}>
+                <button
+                  type="button"
+                  className={`step-circle-mobile ${isCurrent ? 'step-circle-mobile--active' : ''} ${
+                    isCompleted ? 'step-circle-mobile--completed' : ''
+                  } ${isClickable ? 'step-circle-mobile--clickable' : ''}`}
+                  onClick={() => isClickable && onStepClick?.(step.number)}
+                  disabled={!isClickable}
+                  aria-label={`Step ${step.number}: ${step.label}`}
+                >
+                  {isCompleted ? (
+                    <Check size={13} strokeWidth={2.8} />
+                  ) : (
+                    <span>{step.number}</span>
+                  )}
+                </button>
+
+                {index < steps.length - 1 && (
+                  <div
+                    className={`step-line-mobile ${
+                      completedSteps.includes(step.number) || step.number < currentStep
+                        ? 'step-line-mobile--completed'
+                        : ''
+                    }`}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        <p className="step-mobile-caption" role="region" aria-live="polite">
+          Step {currentStep} of {steps.length}: <strong>{steps[currentStep - 1]?.label}</strong>
+        </p>
+      </div>
     </div>
   );
 };

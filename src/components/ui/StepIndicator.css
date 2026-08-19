@@ -1,98 +1,195 @@
 /* =========================================================================
-   Stepper Component Styling
+   StepIndicator Styles (Desktop & Mobile Optimized)
    ========================================================================= */
 
-.step-indicator-container {
+.step-indicator-root {
   width: 100%;
   max-width: 680px;
   margin: 0 auto 32px;
   padding: 0 4px;
 }
 
-.step-indicator-container [data-orientation="horizontal"] {
+/* =========================================================================
+   Desktop Layout
+   ========================================================================= */
+.step-indicator-desktop {
   display: flex;
-  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
   width: 100%;
 }
 
-.step-indicator-container button {
+.step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: transparent;
   border: none;
   padding: 4px;
-  margin: 0;
+  cursor: default;
+  user-select: none;
   font-family: inherit;
+  flex-shrink: 0;
 }
 
-.step-indicator-title {
+.step-btn--clickable {
+  cursor: pointer;
+}
+
+.step-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+  transition: all 180ms ease;
+  flex-shrink: 0;
+}
+
+.step-btn--active .step-circle {
+  background-color: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3.5px rgba(15, 23, 42, 0.12);
+}
+
+.step-btn--completed .step-circle {
+  background-color: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.step-check {
+  color: #ffffff;
+}
+
+.step-label {
   font-size: 0.8125rem;
   font-weight: 500;
   color: #64748b;
   white-space: nowrap;
   letter-spacing: -0.01em;
-  margin-left: 8px;
   transition: color 150ms ease, font-weight 150ms ease;
 }
 
-[data-state="active"] .step-indicator-title {
+.step-btn--active .step-label {
   color: #0f172a;
   font-weight: 700;
 }
 
-[data-state="completed"] .step-indicator-title {
+.step-btn--completed .step-label {
   color: #1e293b;
   font-weight: 600;
 }
 
-/* Stepper Indicator Circle fallback / override */
-.step-indicator-container [data-state="inactive"] {
-  background-color: #f1f5f9;
-  color: #94a3b8;
+.step-line {
+  flex: 1;
+  height: 2px;
+  background-color: #e2e8f0;
+  margin: 0 8px;
+  min-width: 16px;
+  transition: background-color 180ms ease;
 }
 
-.step-indicator-container [data-state="active"] {
+.step-line--completed {
+  background-color: #0f172a;
+}
+
+/* =========================================================================
+   Mobile Layout (Never Squeezes)
+   ========================================================================= */
+.step-indicator-mobile {
+  display: none;
+  width: 100%;
+}
+
+.step-indicator-mobile__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.step-circle-mobile {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  user-select: none;
+  transition: all 180ms ease;
+}
+
+.step-circle-mobile--clickable {
+  cursor: pointer;
+}
+
+.step-circle-mobile--active {
   background-color: #0f172a;
   color: #ffffff;
+  border-color: #0f172a;
   box-shadow: 0 0 0 3.5px rgba(15, 23, 42, 0.12);
 }
 
-.step-indicator-container [data-state="completed"] {
+.step-circle-mobile--completed {
   background-color: #0f172a;
   color: #ffffff;
+  border-color: #0f172a;
 }
 
-/* Separator styling */
-.step-indicator-container .bg-muted {
+.step-line-mobile {
+  flex: 1;
+  height: 2px;
   background-color: #e2e8f0;
+  margin: 0 6px;
+  min-width: 8px;
+  transition: background-color 180ms ease;
 }
 
-.step-indicator-container [data-state="completed"] ~ div,
-.step-indicator-container [data-state="completed"] .bg-primary {
+.step-line-mobile--completed {
   background-color: #0f172a;
 }
 
-.step-indicator-mobile-status {
-  display: none;
-  margin-top: 12px;
+.step-mobile-caption {
+  margin-top: 10px;
   text-align: center;
   font-size: 0.8125rem;
   color: #64748b;
 }
 
-.step-indicator-mobile-status strong {
+.step-mobile-caption strong {
   color: #0f172a;
+  font-weight: 700;
 }
 
+/* Breakpoint switcher */
 @media (max-width: 640px) {
-  .step-indicator-container {
+  .step-indicator-root {
     margin-bottom: 20px;
   }
 
-  .step-indicator-title {
+  .step-indicator-desktop {
     display: none;
   }
 
-  .step-indicator-mobile-status {
+  .step-indicator-mobile {
     display: block;
   }
 }
