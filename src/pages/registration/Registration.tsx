@@ -134,8 +134,9 @@ export const Registration: React.FC = () => {
                 <Button
                   variant="primary"
                   fullWidth
-                  onClick={() => {
+                  onClick={async () => {
                     if (reg.validateCurrentStep()) {
+                      await reg.saveDraft();
                       navigate('/register/review', { state: { formData: reg.formData } });
                     }
                   }}
@@ -157,7 +158,7 @@ export const Registration: React.FC = () => {
                 )}
               </div>
               <div className="reg-nav__bottom-right">
-                <Button variant="ghost" onClick={reg.saveDraft}>
+                <Button variant="ghost" onClick={() => reg.saveDraft()}>
                   Save Draft
                 </Button>
               </div>

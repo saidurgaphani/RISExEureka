@@ -231,8 +231,6 @@ export function useRegistration() {
   const [effectiveUserId, setEffectiveUserId] = useState<string | null>(appUser?.id || null);
   const currentUserId = effectiveUserId;
 
-  const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   // Resolve Supabase user UUID from appUser or by looking up email in users table
   useEffect(() => {
     if (appUser?.id) {
@@ -457,33 +455,40 @@ export function useRegistration() {
     loadDraft();
   }, [user, eventId]);
 
-  // Autosave — debounced 3 seconds
-  const triggerAutosave = useCallback(() => {
-    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-    autosaveTimerRef.current = setTimeout(() => {
-      saveDraft();
-    }, 3000);
-  }, [teamId, formData, user, eventId]);
+  const formDataRef = useRef<RegistrationFormData>(formData);
 
-  // Update form data with autosave trigger
+  useEffect(() => {
+    formDataRef.current = formData;
+  }, [formData]);
+
+  // Update form data without debounced timer
   const updateFormData = useCallback(
     <K extends keyof RegistrationFormData>(section: K, data: Partial<RegistrationFormData[K]>) => {
-      setFormData(prev => ({
-        ...prev,
-        [section]: { ...prev[section], ...data },
-      }));
-      triggerAutosave();
+      setFormData(prev => {
+        const updated = {
+          ...prev,
+          [section]: { ...prev[section], ...data },
+        };
+        formDataRef.current = updated;
+        return updated;
+      });
+      setAutosaveStatus('idle');
     },
-    [triggerAutosave]
+    []
   );
 
   const updateTeamMembers = useCallback((members: TeamMemberData[]) => {
-    setFormData(prev => ({ ...prev, teamMembers: members }));
-    triggerAutosave();
-  }, [triggerAutosave]);
+    setFormData(prev => {
+      const updated = { ...prev, teamMembers: members };
+      formDataRef.current = updated;
+      return updated;
+    });
+    setAutosaveStatus('idle');
+  }, []);
 
-  // Save Draft to Supabase
-  const saveDraft = async (): Promise<string | null> => {
+  // Save Step Data / Full Draft to Supabase
+  const saveDraft = async (customData?: RegistrationFormData): Promise<string | null> => {
+    const currentData = customData || formDataRef.current;
     let uid = effectiveUserId;
     if (!uid && user?.email) {
       const cleanEmail = user.email.trim().toLowerCase();
@@ -497,7 +502,7 @@ export function useRegistration() {
     setAutosaveStatus('saving');
 
     try {
-      const td = formData.teamDetails;
+      const td = currentData.teamDetails;
       const teamData = {
         team_name: td.teamName.trim() || 'Untitled Team',
         team_size: td.teamSize,
@@ -547,7 +552,7 @@ export function useRegistration() {
       if (!currentTeamId) throw new Error('Failed to create team record.');
 
       // Save leader as member 1
-      const tl = formData.teamLeader;
+      const tl = currentData.teamLeader;
       if (tl.fullName || tl.email || user?.email) {
         const { error: leaderErr } = await supabase.from('team_members').upsert({
           team_id: currentTeamId,
@@ -568,7 +573,7 @@ export function useRegistration() {
 
       // Save team members
       for (let i = 0; i < td.teamSize - 1; i++) {
-        const member = formData.teamMembers[i];
+        const member = currentData.teamMembers[i];
         if (member && (member.fullName || member.email)) {
           const { error: memberErr } = await supabase.from('team_members').upsert({
             team_id: currentTeamId,
@@ -592,7 +597,7 @@ export function useRegistration() {
       }
 
       // Save startup profile
-      const si = formData.startupInfo;
+      const si = currentData.startupInfo;
       const { error: startupErr } = await supabase.from('startup_profiles').upsert({
         team_id: currentTeamId,
         problem_statement: si.problemStatement || null,
@@ -611,7 +616,7 @@ export function useRegistration() {
       if (startupErr) throw startupErr;
 
       // Save eureka verification
-      const ek = formData.eureka;
+      const ek = currentData.eureka;
       if (ek.registrationStatus) {
         const { error: eurekaErr } = await supabase.from('eureka_verifications').upsert({
           team_id: currentTeamId,
@@ -639,7 +644,7 @@ export function useRegistration() {
       setLastSaved(new Date());
       return currentTeamId;
     } catch (err: any) {
-      console.error('Autosave error:', err);
+      console.error('Save draft error:', err);
       setAutosaveStatus('error');
       return null;
     }
@@ -648,22 +653,23 @@ export function useRegistration() {
   // Validate current step
   const validateCurrentStep = (): boolean => {
     let stepErrors: StepErrors = {};
+    const currentData = formDataRef.current;
 
     switch (currentStep) {
       case 1:
-        stepErrors = validateStep1(formData.teamDetails);
+        stepErrors = validateStep1(currentData.teamDetails);
         break;
       case 2:
-        stepErrors = validateStep2(formData.teamLeader);
+        stepErrors = validateStep2(currentData.teamLeader);
         break;
       case 3:
-        stepErrors = validateStep3(formData.teamMembers, formData.teamDetails.teamSize, formData.teamLeader.email);
+        stepErrors = validateStep3(currentData.teamMembers, currentData.teamDetails.teamSize, currentData.teamLeader.email);
         break;
       case 4:
-        stepErrors = validateStep4(formData.startupInfo);
+        stepErrors = validateStep4(currentData.startupInfo);
         break;
       case 5:
-        stepErrors = validateStep5(formData.eureka);
+        stepErrors = validateStep5(currentData.eureka);
         break;
     }
 
@@ -677,11 +683,11 @@ export function useRegistration() {
     setCurrentStep(step);
   };
 
-  const nextStep = () => {
+  const nextStep = async () => {
     if (validateCurrentStep()) {
       setCompletedSteps(prev => [...new Set([...prev, currentStep])]);
+      await saveDraft(formDataRef.current);
       setCurrentStep(prev => Math.min(prev + 1, 5));
-      saveDraft();
     }
   };
 
