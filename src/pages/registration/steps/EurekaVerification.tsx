@@ -48,7 +48,6 @@ export const EurekaVerification: React.FC<EurekaVerificationProps> = ({
             <Sparkles size={16} className="eureka-nec-card__sparkle" />
             <span className="eureka-nec-card__label">Mandatory Eureka! Referral Code</span>
           </div>
-          <span className="eureka-nec-card__tag">Required for RISE</span>
         </div>
 
         <div className="eureka-nec-card__action-row">
