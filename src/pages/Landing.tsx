@@ -5,11 +5,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Users, Lightbulb,
   Copy, Check, Clock,
-  Shield, TrendingUp
+  Shield, TrendingUp, Sparkles
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Accordion } from '../components/ui/Accordion';
-import FluidFlowGrid from '../components/ui/fluid-flow-grid';
+import VantaHeroBackground from '../components/ui/VantaHeroBackground';
 import ButtonWithIcon from '../components/ui/button-witn-icon';
 import { EurekaHeroBrand } from '../components/ui/EurekaLogo';
 import FeatureSections from '../components/ui/feature-sections';
@@ -34,17 +34,70 @@ export const Landing: React.FC = () => {
     if (prefersReducedMotion || !landingRef.current) return;
 
     const ctx = gsap.context(() => {
-      // 1. Hero Entrance Timeline
+      // 1. Hero Entrance Timeline (Awwwards / Linear style)
       const heroTl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.85 } });
       heroTl
         .fromTo('.landing__banner', { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 })
-        .fromTo('.hero__title', { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75 }, '-=0.25')
+        .fromTo('.hero__badge', { y: 15, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.6 }, '-=0.2')
+        .fromTo('.hero__title', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, '-=0.35')
         .fromTo('.hero__tagline', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55 }, '-=0.45')
         .fromTo('.hero__description', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55 }, '-=0.35')
         .fromTo('.hero__actions', { y: 18, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, duration: 0.55 }, '-=0.35')
         .fromTo('.hero__deadline', { opacity: 0 }, { opacity: 1, duration: 0.45 }, '-=0.25');
 
-      // 2. How It Works Pipeline Grid
+      // 2. Stats Strip Stagger
+      gsap.fromTo(
+        '.stat-card',
+        { y: 25, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          stagger: 0.1,
+          duration: 0.65,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.landing__stats-strip',
+            start: 'top 88%',
+            once: true,
+          },
+        }
+      );
+
+      // 3. Opportunity Section Header & Feature Cards
+      gsap.fromTo(
+        '#opportunity .opportunity-features__header',
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#opportunity',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '#opportunity .opportunity-feature-card',
+        { y: 35, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          stagger: 0.14,
+          duration: 0.75,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#opportunity',
+            start: 'top 80%',
+            once: true,
+          },
+        }
+      );
+
+      // 4. How It Works Pipeline Grid
       gsap.fromTo(
         '#how-it-works .section__header',
         { y: 28, opacity: 0 },
@@ -78,7 +131,7 @@ export const Landing: React.FC = () => {
         }
       );
 
-      // 3. Eligibility Grid
+      // 5. Eligibility Grid
       gsap.fromTo(
         '#eligibility .section__header',
         { y: 28, opacity: 0 },
@@ -112,7 +165,7 @@ export const Landing: React.FC = () => {
         }
       );
 
-      // 4. Official NEC Notice Box
+      // 6. Official NEC Notice Box
       gsap.fromTo(
         '#nec-notice .nec-notice__content',
         { x: -25, opacity: 0 },
@@ -146,7 +199,7 @@ export const Landing: React.FC = () => {
         }
       );
 
-      // 5. Timeline Section
+      // 7. Timeline Section
       gsap.fromTo(
         '.timeline__item',
         { y: 25, opacity: 0 },
@@ -164,7 +217,7 @@ export const Landing: React.FC = () => {
         }
       );
 
-      // 6. FAQ Section
+      // 8. FAQ Section
       gsap.fromTo(
         '#faq .section__header',
         { y: 25, opacity: 0 },
@@ -197,7 +250,7 @@ export const Landing: React.FC = () => {
         }
       );
 
-      // 7. Final Call to Action
+      // 9. Final Call to Action
       gsap.fromTo(
         '.final-cta',
         { y: 30, opacity: 0 },
@@ -214,7 +267,7 @@ export const Landing: React.FC = () => {
         }
       );
 
-      // Recalculate all trigger positions once DOM & images load
+      // Recalculate trigger positions after mount
       ScrollTrigger.refresh();
       setTimeout(() => ScrollTrigger.refresh(), 200);
       setTimeout(() => ScrollTrigger.refresh(), 600);
@@ -327,11 +380,17 @@ export const Landing: React.FC = () => {
         </div>
       </div>
 
-      {/* Hero Section with Interactive Fluid Grid Background */}
-      <FluidFlowGrid className="landing__hero-flow-container">
+      {/* Hero Section with Vanta.js 3D Waves Background */}
+      <VantaHeroBackground className="landing__hero-vanta-container">
         <section className="landing__hero">
           <div className="container">
             <div className="hero__content">
+              {/* Floating Badge */}
+              <div className="hero__badge">
+                <Sparkles size={14} className="hero__badge-icon" />
+                <span>E-Cell IIT Bombay × RISE Campus Edition</span>
+              </div>
+
               <h1 className="hero__title hero__title--brand-lockup">
                 <span className="hero__title-rise">RISE</span>
                 <span className="hero__title-accent">×</span>
@@ -340,7 +399,7 @@ export const Landing: React.FC = () => {
               <p className="hero__tagline">Pitch. Validate. Rise.</p>
               <p className="hero__description">
                 Apply to pitch your startup idea at the Eureka! 2026 campus competition.
-                Get expert feedback, connect with mentors, and compete for further opportunities.
+                Get expert feedback, connect with investors, and compete for incubation opportunities.
               </p>
               <div className="hero__actions">
                 <ButtonWithIcon
@@ -355,7 +414,31 @@ export const Landing: React.FC = () => {
             </div>
           </div>
         </section>
-      </FluidFlowGrid>
+      </VantaHeroBackground>
+
+      {/* Quick Metrics / Stats Strip */}
+      <section className="landing__stats-strip">
+        <div className="container">
+          <div className="stats-grid">
+            <div className="stat-card">
+              <span className="stat-card__val">₹50L+</span>
+              <span className="stat-card__label">Prize Pool & Incubation</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-card__val">30+</span>
+              <span className="stat-card__label">VCs & Industry Mentors</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-card__val">1 - 3</span>
+              <span className="stat-card__label">Members per Founder Squad</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-card__val">100%</span>
+              <span className="stat-card__label">Free Entry for Students</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Opportunity Section */}
       <section className="landing__section" id="opportunity">
@@ -387,7 +470,7 @@ export const Landing: React.FC = () => {
               </p>
               <div className="pipeline-card__footer">
                 <span className="pipeline-card__bullet">• Team Leader + 2 Members</span>
-                <span className="pipeline-card__bullet">• Instant Autosave</span>
+                <span className="pipeline-card__bullet">• Streamlined Submission</span>
               </div>
             </div>
 
@@ -423,7 +506,7 @@ export const Landing: React.FC = () => {
               </p>
               <div className="pipeline-card__footer">
                 <span className="pipeline-card__bullet">• Automated Scheduling</span>
-                <span className="pipeline-card__bullet">• Deck Upload Center</span>
+                <span className="pipeline-card__bullet">• Real-Time Updates</span>
               </div>
             </div>
 
@@ -485,9 +568,6 @@ export const Landing: React.FC = () => {
         <div className="container">
           <div className="nec-notice">
             <div className="nec-notice__content">
-              {/* <div style={{ backgroundColor: '#ffffff', padding: '16px 24px', borderRadius: '16px', display: 'inline-block', marginBottom: '20px' }}>
-                <EurekaHeroBrand />
-              </div> */}
               <h2 className="nec-notice__title">Official Competition Referral</h2>
               <p className="nec-notice__text">
                 All teams must complete their official Eureka! registration using
@@ -574,3 +654,5 @@ export const Landing: React.FC = () => {
     </div>
   );
 };
+
+export default Landing;
