@@ -446,8 +446,8 @@ export function useRegistration() {
   }, [triggerAutosave]);
 
   // Save Draft to Supabase
-  const saveDraft = async () => {
-    if (!user || !eventId) return;
+  const saveDraft = async (): Promise<string | null> => {
+    if (!user || !eventId) return null;
     setAutosaveStatus('saving');
 
     try {
@@ -466,47 +466,65 @@ export function useRegistration() {
 
       let currentTeamId = teamId;
 
+      if (!currentTeamId) {
+        // Check if team record already exists in database for this leader & event
+        const { data: existingTeam } = await supabase
+          .from('teams')
+          .select('id')
+          .eq('leader_user_id', user.id)
+          .eq('event_id', eventId)
+          .maybeSingle();
+
+        if (existingTeam) {
+          currentTeamId = existingTeam.id;
+          setTeamId(existingTeam.id);
+        }
+      }
+
       if (currentTeamId) {
-        await supabase.from('teams').update(teamData).eq('id', currentTeamId);
+        const { error: updateErr } = await supabase.from('teams').update(teamData).eq('id', currentTeamId);
+        if (updateErr) throw updateErr;
       } else {
-        const { data: newTeam, error } = await supabase
+        const { data: newTeam, error: insertErr } = await supabase
           .from('teams')
           .insert(teamData)
           .select()
           .single();
 
-        if (error) throw error;
+        if (insertErr) throw insertErr;
         if (newTeam) {
           currentTeamId = newTeam.id;
           setTeamId(newTeam.id);
         }
       }
 
-      if (!currentTeamId) throw new Error('Failed to create team');
+      if (!currentTeamId) throw new Error('Failed to create team record.');
 
       // Save leader as member 1
       const tl = formData.teamLeader;
-      if (tl.fullName || tl.email) {
-        await supabase.from('team_members').upsert({
+      if (tl.fullName || tl.email || user.email) {
+        const { error: leaderErr } = await supabase.from('team_members').upsert({
           team_id: currentTeamId,
           member_number: 1,
-          full_name: tl.fullName || '',
+          full_name: tl.fullName || user.user_metadata?.full_name || 'Leader',
           email: tl.email || user.email || '',
           phone: tl.phone || '',
           college: tl.college || null,
-          is_student: tl.isStudent,
+          is_student: tl.isStudent !== false,
           year_of_study: tl.yearOfStudy || null,
           city: tl.city || null,
           linkedin: tl.linkedin || null,
           is_leader: true,
         }, { onConflict: 'team_id,member_number' });
+
+        if (leaderErr) throw leaderErr;
       }
 
       // Save team members
       for (let i = 0; i < td.teamSize - 1; i++) {
         const member = formData.teamMembers[i];
         if (member && (member.fullName || member.email)) {
-          await supabase.from('team_members').upsert({
+          const { error: memberErr } = await supabase.from('team_members').upsert({
             team_id: currentTeamId,
             member_number: i + 2,
             full_name: member.fullName || '',
@@ -514,6 +532,8 @@ export function useRegistration() {
             phone: member.phone || '',
             is_leader: false,
           }, { onConflict: 'team_id,member_number' });
+
+          if (memberErr) throw memberErr;
         }
       }
 
@@ -527,7 +547,7 @@ export function useRegistration() {
 
       // Save startup profile
       const si = formData.startupInfo;
-      await supabase.from('startup_profiles').upsert({
+      const { error: startupErr } = await supabase.from('startup_profiles').upsert({
         team_id: currentTeamId,
         problem_statement: si.problemStatement || null,
         solution: si.solution || null,
@@ -542,10 +562,12 @@ export function useRegistration() {
         demo_url: si.demoUrl || null,
       }, { onConflict: 'team_id' });
 
+      if (startupErr) throw startupErr;
+
       // Save eureka verification
       const ek = formData.eureka;
       if (ek.registrationStatus) {
-        await supabase.from('eureka_verifications').upsert({
+        const { error: eurekaErr } = await supabase.from('eureka_verifications').upsert({
           team_id: currentTeamId,
           registration_status: ek.registrationStatus,
           eureka_team_id: ek.eurekaTeamId || null,
@@ -553,21 +575,27 @@ export function useRegistration() {
           proof_url: ek.proofUrl || null,
           required_nec_id: 'NEC2685106',
         }, { onConflict: 'team_id' });
+
+        if (eurekaErr) throw eurekaErr;
       }
 
       // Save declarations
-      await supabase.from('declarations').upsert({
+      const { error: declErr } = await supabase.from('declarations').upsert({
         team_id: currentTeamId,
         info_accurate: ek.declarations.infoAccurate,
         eureka_registration_confirmed: ek.declarations.eurekaRegistrationConfirmed,
         nec_requirement_understood: ek.declarations.necRequirementUnderstood,
       }, { onConflict: 'team_id' });
 
+      if (declErr) throw declErr;
+
       setAutosaveStatus('saved');
       setLastSaved(new Date());
-    } catch (err) {
+      return currentTeamId;
+    } catch (err: any) {
       console.error('Autosave error:', err);
       setAutosaveStatus('error');
+      return null;
     }
   };
 
@@ -639,14 +667,24 @@ export function useRegistration() {
     setLoading(true);
 
     try {
-      // Save everything first
-      await saveDraft();
+      // Save everything first and get active team id
+      const activeTeamId = await saveDraft();
+      const finalTeamId = activeTeamId || teamId;
 
-      if (!teamId) throw new Error('Team not found');
+      if (!finalTeamId) {
+        throw new Error('Could not persist team details to database.');
+      }
 
       // Generate registration ID
-      const { data: regIdData } = await supabase.rpc('generate_registration_id');
-      const newRegId = regIdData || `RISE-EUR-${String(Date.now()).slice(-4)}`;
+      let newRegId = `RISE-EUR-${Math.floor(1000 + Math.random() * 9000)}`;
+      try {
+        const { data: regIdData, error: rpcErr } = await supabase.rpc('generate_registration_id');
+        if (!rpcErr && regIdData) {
+          newRegId = regIdData;
+        }
+      } catch (rpcEx) {
+        console.warn('RPC registration ID fallback:', rpcEx);
+      }
 
       // Update team status
       const { error } = await supabase
@@ -656,17 +694,17 @@ export function useRegistration() {
           registration_id: newRegId,
           submitted_at: new Date().toISOString(),
         })
-        .eq('id', teamId);
+        .eq('id', finalTeamId);
 
       if (error) throw error;
 
       setRegistrationId(newRegId);
       setLoading(false);
       return { success: true, registrationId: newRegId };
-    } catch (err) {
+    } catch (err: any) {
       setLoading(false);
       console.error('Submission error:', err);
-      return { success: false, error: 'Failed to submit application. Please try again.' };
+      return { success: false, error: err?.message || 'Failed to submit application. Please try again.' };
     }
   };
 
