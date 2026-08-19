@@ -1,135 +1,171 @@
 /* =========================================================================
-   StepIndicator — 5-step registration wizard progress
+   StepIndicator — Modern Framer-Motion Stepper
    ========================================================================= */
 
-/* Desktop */
-.step-indicator--desktop {
+.modern-stepper-container {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 28px;
+  padding: 0 4px;
+}
+
+.modern-stepper-track-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.modern-stepper-steps {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  padding: 12px 0 24px;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  z-index: 2;
+  width: 100%;
 }
 
-.step-indicator--mobile {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .step-indicator--desktop {
-    display: none;
-  }
-  .step-indicator--mobile {
-    display: block;
-    padding: 8px 0 20px;
-  }
-}
-
-.step-indicator__step {
+.modern-stepper-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
+  user-select: none;
   cursor: default;
-  padding: 6px 12px;
-  border-radius: 100px;
-  transition: all 150ms ease;
+  transition: opacity 0.2s ease;
+  position: relative;
+  min-width: 48px;
 }
 
-.step-indicator__step:not(:disabled) {
+.modern-stepper-item--clickable {
   cursor: pointer;
 }
 
-.step-indicator__step:not(:disabled):hover {
-  background: rgba(0, 0, 0, 0.03);
-}
-
-.step-indicator__circle {
+.modern-stepper-node {
   width: 32px;
   height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f1f5f9;
-  color: #64748b;
-  flex-shrink: 0;
-  border: 1px solid #e2e8f0;
-  transition: all 180ms ease;
-}
-
-.step-indicator__number {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  font-family: ui-monospace, SFMono-Regular, monospace;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
-.step-indicator__step--current .step-indicator__circle {
+/* Upcoming state */
+.modern-stepper-node--upcoming {
+  background-color: #ffffff;
+  color: #94a3b8;
+  border: 2px solid #e2e8f0;
+}
+
+/* Completed state */
+.modern-stepper-node--completed {
   background-color: #0f172a;
   color: #ffffff;
-  border-color: #0f172a;
-  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12);
+  border: 2px solid #0f172a;
+  box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.25);
 }
 
-.step-indicator__step--completed .step-indicator__circle {
-  background-color: #16a34a;
+.modern-stepper-check-icon {
   color: #ffffff;
-  border-color: #16a34a;
 }
 
-.step-indicator__label {
+/* Current active state */
+.modern-stepper-node--current {
+  background-color: #0f172a;
+  color: #ffffff;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.3);
+}
+
+.modern-stepper-num {
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: #64748b;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Labels */
+.modern-stepper-label {
+  margin-top: 8px;
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: #94a3b8;
   white-space: nowrap;
   letter-spacing: -0.01em;
-}
-
-.step-indicator__step--current .step-indicator__label {
-  color: #0f172a;
-  font-weight: 700;
-}
-
-.step-indicator__step--completed .step-indicator__label {
-  color: #1e293b;
-}
-
-.step-indicator__connector {
-  width: 28px;
-  height: 2px;
-  background-color: #e2e8f0;
-  flex-shrink: 0;
-  transition: background-color 180ms ease;
-  margin: 0 2px;
-}
-
-.step-indicator__connector--active {
-  background-color: #16a34a;
-}
-
-/* Mobile */
-.step-indicator__mobile-bar {
-  height: 6px;
-  background-color: #e2e8f0;
-  border-radius: 100px;
-  overflow: hidden;
-}
-
-.step-indicator__mobile-fill {
-  height: 100%;
-  background-color: #0f172a;
-  border-radius: 100px;
-  transition: width 250ms ease-out;
-}
-
-.step-indicator__mobile-label {
-  margin-top: 8px;
-  font-size: 0.8125rem;
-  color: #64748b;
+  transition: color 0.2s ease, font-weight 0.2s ease;
   text-align: center;
 }
 
-.step-indicator__mobile-label strong {
+.modern-stepper-label--completed {
+  color: #475569;
+  font-weight: 600;
+}
+
+.modern-stepper-label--current {
   color: #0f172a;
+  font-weight: 700;
+}
+
+/* Background animated progress bar */
+.modern-stepper-bar-bg {
+  position: absolute;
+  top: 15px;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  background-color: #e2e8f0;
+  border-radius: 9999px;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.modern-stepper-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+  border-radius: 9999px;
+}
+
+/* Mobile status badge */
+.modern-stepper-mobile-badge {
+  display: none;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.modern-stepper-mobile-badge strong {
+  color: #0f172a;
+}
+
+/* Responsive styles */
+@media (max-width: 640px) {
+  .modern-stepper-container {
+    margin-bottom: 20px;
+  }
+  
+  .modern-stepper-node {
+    width: 26px;
+    height: 26px;
+    font-size: 0.75rem;
+  }
+  
+  .modern-stepper-num {
+    font-size: 0.75rem;
+  }
+  
+  .modern-stepper-bar-bg {
+    top: 12px;
+    left: 15px;
+    right: 15px;
+    height: 2.5px;
+  }
+  
+  .modern-stepper-label {
+    display: none;
+  }
+  
+  .modern-stepper-mobile-badge {
+    display: block;
+  }
 }

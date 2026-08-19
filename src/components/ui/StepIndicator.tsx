@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import './StepIndicator.css';
 
@@ -20,50 +21,88 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
   completedSteps,
   onStepClick,
 }) => {
+  const progressPercentage = ((currentStep - 1) / Math.max(steps.length - 1, 1)) * 100;
+
   return (
-    <>
-      {/* Desktop step indicator */}
-      <nav className="step-indicator step-indicator--desktop" aria-label="Registration progress">
-        {steps.map((step, index) => {
-          const isCompleted = completedSteps.includes(step.number);
-          const isCurrent = currentStep === step.number;
-          const isClickable = onStepClick && (isCompleted || step.number <= Math.max(...completedSteps, currentStep));
+    <motion.div
+      className="modern-stepper-container"
+      initial={{ opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+    >
+      {/* Steps Row */}
+      <div className="modern-stepper-track-wrap">
+        <div className="modern-stepper-steps">
+          {steps.map((step) => {
+            const isCompleted = completedSteps.includes(step.number) || step.number < currentStep;
+            const isCurrent = step.number === currentStep;
+            const isClickable = Boolean(
+              onStepClick && (isCompleted || step.number <= Math.max(...completedSteps, currentStep))
+            );
 
-          return (
-            <React.Fragment key={step.number}>
-              {index > 0 && (
-                <div className={`step-indicator__connector ${isCompleted || isCurrent ? 'step-indicator__connector--active' : ''}`} />
-              )}
-              <button
-                className={`step-indicator__step ${isCurrent ? 'step-indicator__step--current' : ''} ${isCompleted ? 'step-indicator__step--completed' : ''}`}
+            return (
+              <div
+                key={step.number}
+                className={`modern-stepper-item ${isCurrent ? 'modern-stepper-item--current' : ''} ${
+                  isCompleted ? 'modern-stepper-item--completed' : ''
+                } ${isClickable ? 'modern-stepper-item--clickable' : ''}`}
                 onClick={() => isClickable && onStepClick?.(step.number)}
-                disabled={!isClickable}
-                aria-current={isCurrent ? 'step' : undefined}
               >
-                <span className="step-indicator__circle">
-                  {isCompleted ? <Check size={14} /> : (
-                    <span className="step-indicator__number">{String(step.number).padStart(2, '0')}</span>
+                <motion.div
+                  className={`modern-stepper-node ${
+                    isCompleted
+                      ? 'modern-stepper-node--completed'
+                      : isCurrent
+                      ? 'modern-stepper-node--current'
+                      : 'modern-stepper-node--upcoming'
+                  }`}
+                  whileHover={isClickable ? { scale: 1.12 } : {}}
+                  whileTap={isClickable ? { scale: 0.92 } : {}}
+                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                >
+                  {isCompleted ? (
+                    <Check className="modern-stepper-check-icon" size={13} strokeWidth={3} />
+                  ) : (
+                    <span className="modern-stepper-num">{step.number}</span>
                   )}
-                </span>
-                <span className="step-indicator__label">{step.label}</span>
-              </button>
-            </React.Fragment>
-          );
-        })}
-      </nav>
+                </motion.div>
 
-      {/* Mobile compact progress */}
-      <nav className="step-indicator step-indicator--mobile" aria-label="Registration progress">
-        <div className="step-indicator__mobile-bar">
-          <div
-            className="step-indicator__mobile-fill"
-            style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
+                <span
+                  className={`modern-stepper-label ${
+                    isCurrent ? 'modern-stepper-label--current' : isCompleted ? 'modern-stepper-label--completed' : ''
+                  }`}
+                >
+                  {step.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Animated Progress Bar */}
+        <div className="modern-stepper-bar-bg">
+          <motion.div
+            className="modern-stepper-bar-fill"
+            initial={{ width: '0%' }}
+            animate={{ width: `${progressPercentage}%` }}
+            transition={{ type: 'spring', stiffness: 220, damping: 28 }}
           />
         </div>
-        <p className="step-indicator__mobile-label">
-          Step {currentStep} of {steps.length}: <strong>{steps[currentStep - 1]?.label}</strong>
-        </p>
-      </nav>
-    </>
+      </div>
+
+      {/* Mobile step status summary badge */}
+      <motion.div
+        key={currentStep}
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="modern-stepper-mobile-badge"
+      >
+        <span>Step {currentStep} of {steps.length}:</span>{' '}
+        <strong>{steps[currentStep - 1]?.label}</strong>
+      </motion.div>
+    </motion.div>
   );
 };
+
+export default StepIndicator;

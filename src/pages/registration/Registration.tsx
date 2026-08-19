@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Save, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { StepIndicator } from '../../components/ui/StepIndicator';
 import { Button } from '../../components/ui/Button';
 import { useRegistration } from '../../hooks/useRegistration';
@@ -103,20 +103,6 @@ export const Registration: React.FC = () => {
 
         {/* Wizard Main Card */}
         <div className="reg-card">
-          {/* Autosave indicator */}
-          <div className="reg-autosave">
-            {reg.autosaveStatus === 'saving' && <span className="reg-autosave__status">Saving draft...</span>}
-            {reg.autosaveStatus === 'saved' && reg.lastSaved && (
-              <span className="reg-autosave__status reg-autosave__status--saved">
-                <Save size={12} />
-                Draft saved {reg.lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            )}
-            {reg.autosaveStatus === 'error' && (
-              <span className="reg-autosave__status reg-autosave__status--error">Save failed</span>
-            )}
-          </div>
-
           {/* Step Content */}
           <div className="reg-step-content animate-fade-in-up" key={reg.currentStep}>
             {renderStep()}
