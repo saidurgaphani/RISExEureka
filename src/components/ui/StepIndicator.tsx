@@ -28,10 +28,10 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
   onStepClick,
 }) => {
   return (
-    <div className="step-indicator-wrapper">
+    <div className="step-indicator-container">
       <Stepper value={currentStep} onValueChange={onStepClick} className="w-full items-center">
         {steps.map((step, index) => {
-          const isCompleted = completedSteps.includes(step.number);
+          const isCompleted = completedSteps.includes(step.number) || step.number < currentStep;
           const isClickable = Boolean(
             onStepClick && (isCompleted || step.number <= Math.max(...completedSteps, currentStep))
           );
@@ -42,7 +42,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
               step={step.number}
               completed={isCompleted}
               disabled={!isClickable}
-              className={index < steps.length - 1 ? 'flex-1' : ''}
+              className={index < steps.length - 1 ? '[&:not(:last-child)]:flex-1' : ''}
             >
               <StepperTrigger className="cursor-pointer">
                 <StepperIndicator />
@@ -56,10 +56,10 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
         })}
       </Stepper>
 
-      {/* Mobile step status label */}
-      <div className="step-indicator-mobile-status">
+      {/* Mobile status */}
+      <p className="step-indicator-mobile-status" role="region" aria-live="polite">
         Step {currentStep} of {steps.length}: <strong>{steps[currentStep - 1]?.label}</strong>
-      </div>
+      </p>
     </div>
   );
 };

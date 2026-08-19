@@ -52,7 +52,7 @@ interface StepperProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const Stepper = React.forwardRef<HTMLDivElement, StepperProps>(
   (
-    { defaultValue = 1, value, onValueChange, orientation = "horizontal", className, ...props },
+    { defaultValue = 0, value, onValueChange, orientation = "horizontal", className, ...props },
     ref,
   ) => {
     const [activeStep, setInternalStep] = React.useState(defaultValue);
@@ -178,7 +178,7 @@ const StepperIndicator = React.forwardRef<HTMLDivElement, StepperIndicatorProps>
       <div
         ref={ref}
         className={cn(
-          "relative flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground transition-all duration-200 data-[state=active]:bg-primary data-[state=completed]:bg-primary data-[state=active]:text-primary-foreground data-[state=completed]:text-primary-foreground data-[state=active]:ring-4 data-[state=active]:ring-primary/20",
+          "relative flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=completed]:bg-primary data-[state=active]:text-primary-foreground data-[state=completed]:text-primary-foreground",
           className,
         )}
         data-state={state}
@@ -192,7 +192,7 @@ const StepperIndicator = React.forwardRef<HTMLDivElement, StepperIndicatorProps>
               {step}
             </span>
             <CheckIcon
-              className="absolute scale-0 opacity-0 transition-all group-data-[state=completed]/step:scale-100 group-data-[state=completed]/step:opacity-100 text-white"
+              className="absolute size-3.5 scale-0 opacity-0 transition-all group-data-[state=completed]/step:scale-100 group-data-[state=completed]/step:opacity-100"
               aria-hidden="true"
             />
             {isLoading && (
@@ -216,7 +216,7 @@ StepperIndicator.displayName = "StepperIndicator";
 // StepperTitle
 const StepperTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("text-xs sm:text-sm font-medium", className)} {...props} />
+    <h3 ref={ref} className={cn("text-sm font-medium", className)} {...props} />
   ),
 );
 StepperTitle.displayName = "StepperTitle";
@@ -226,7 +226,7 @@ const StepperDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-xs text-muted-foreground", className)} {...props} />
+  <p ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
 ));
 StepperDescription.displayName = "StepperDescription";
 
@@ -237,7 +237,7 @@ const StepperSeparator = React.forwardRef<HTMLDivElement, React.HTMLAttributes<H
       <div
         ref={ref}
         className={cn(
-          "mx-2 bg-muted group-data-[orientation=horizontal]/stepper:h-0.5 group-data-[orientation=vertical]/stepper:h-12 group-data-[orientation=horizontal]/stepper:w-full group-data-[orientation=vertical]/stepper:w-0.5 group-data-[orientation=horizontal]/stepper:flex-1 group-data-[state=completed]/step:bg-primary transition-colors duration-200",
+          "m-0.5 bg-muted group-data-[orientation=horizontal]/stepper:h-0.5 group-data-[orientation=vertical]/stepper:h-12 group-data-[orientation=horizontal]/stepper:w-full group-data-[orientation=vertical]/stepper:w-0.5 group-data-[orientation=horizontal]/stepper:flex-1 group-data-[state=completed]/step:bg-primary",
           className,
         )}
         {...props}
