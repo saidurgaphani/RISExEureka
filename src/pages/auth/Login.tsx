@@ -103,36 +103,26 @@ export const Login: React.FC = () => {
 
         {/* Detailed "Email Not Confirmed" Alert Box */}
         {isUnconfirmed && (
-          <div
-            className="auth-unconfirmed-box"
-            style={{
-              background: '#fff8f6',
-              border: '1px solid #fed7aa',
-              borderRadius: '12px',
-              padding: '16px',
-              marginBottom: '20px',
-              textAlign: 'left',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#c2410c', fontWeight: 700, fontSize: '0.9375rem', marginBottom: '8px' }}>
+          <div className="auth-unconfirmed-box">
+            <div className="auth-unconfirmed-box__header">
               <Mail size={18} />
               <span>Email Confirmation Required</span>
             </div>
-            <p style={{ fontSize: '0.875rem', color: '#431407', lineHeight: 1.55, margin: '0 0 12px' }}>
+            <p className="auth-unconfirmed-box__desc">
               Your account has been created, but your email address <strong>{email.trim()}</strong> has not been confirmed yet.
             </p>
-            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '10px 12px', fontSize: '0.8125rem', color: '#7c2d12', marginBottom: '14px', border: '1px solid #ffedd5' }}>
-              <div style={{ fontWeight: 600, marginBottom: '4px' }}>Steps to activate your account:</div>
-              <ol style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div className="auth-unconfirmed-box__steps">
+              <div className="auth-unconfirmed-box__steps-title">Steps to activate your account:</div>
+              <ol>
                 <li>Open your email inbox for <strong>{email.trim()}</strong></li>
-                <li>Look for an email from <strong>Supabase / RISExEureka!</strong></li>
+                <li>Look for an email from <strong>RISExEureka!</strong></li>
                 <li>Check your <strong>Spam / Junk</strong> folder if not in primary inbox</li>
-                <li>Click the <strong>Confirm Email</strong> button in the mail</li>
+                <li>Click the <strong>Verify Email</strong> button in the mail</li>
               </ol>
             </div>
 
             {resendStatus === 'sent' ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#15803d', fontSize: '0.8125rem', fontWeight: 600 }}>
+              <div className="auth-unconfirmed-box__success">
                 <CheckCircle2 size={16} />
                 <span>{resendMsg}</span>
               </div>
@@ -141,21 +131,7 @@ export const Login: React.FC = () => {
                 type="button"
                 onClick={handleResend}
                 disabled={resendStatus === 'loading'}
-                style={{
-                  background: '#ea580c',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '6px',
-                  padding: '8px 14px',
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  width: '100%',
-                  justifyContent: 'center',
-                }}
+                className="auth-resend-btn"
               >
                 <RefreshCw size={14} className={resendStatus === 'loading' ? 'spin' : ''} />
                 {resendStatus === 'loading' ? 'Resending Link...' : 'Resend Confirmation Email'}
@@ -163,9 +139,7 @@ export const Login: React.FC = () => {
             )}
 
             {resendStatus === 'error' && (
-              <p style={{ color: '#b91c1c', fontSize: '0.75rem', marginTop: '8px' }}>
-                {resendMsg}
-              </p>
+              <p className="auth-unconfirmed-box__error">{resendMsg}</p>
             )}
           </div>
         )}

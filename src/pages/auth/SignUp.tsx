@@ -66,20 +66,20 @@ export const SignUp: React.FC = () => {
         </div>
 
         {successMessage ? (
-          <div className="auth-success-box" style={{ padding: '24px 18px', textAlign: 'left', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#15803d', marginBottom: '10px', fontSize: '1.05rem', fontWeight: 700 }}>
-              <span style={{ fontSize: '1.25rem' }}>✉️</span>
+          <div className="auth-success-box">
+            <div className="auth-success-box__header">
+              <span className="auth-success-box__icon">✉️</span>
               <span>Verification Email Sent</span>
             </div>
-            <p style={{ color: '#166534', fontSize: '0.875rem', lineHeight: 1.6, marginBottom: '14px' }}>
+            <p className="auth-success-box__desc">
               We have sent an activation link to <strong>{email.trim()}</strong>. Please follow these steps to activate your account:
             </p>
-            <div style={{ background: '#ffffff', borderRadius: '8px', padding: '12px 14px', fontSize: '0.8125rem', color: '#14532d', marginBottom: '18px', border: '1px solid #dcfce7' }}>
-              <ol style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div className="auth-success-box__steps">
+              <ol>
                 <li>Open your email inbox for <strong>{email.trim()}</strong></li>
-                <li>Look for the confirmation message from <strong>Supabase / RISExEureka!</strong></li>
+                <li>Look for the confirmation message from <strong>RISExEureka!</strong></li>
                 <li>Check your <strong>Spam / Junk</strong> or <strong>Promotions</strong> tab if not found</li>
-                <li>Click the <strong>Confirm your mail</strong> button</li>
+                <li>Click the <strong>Verify Email</strong> button</li>
               </ol>
             </div>
             <Button variant="primary" fullWidth onClick={() => navigate('/login')}>
