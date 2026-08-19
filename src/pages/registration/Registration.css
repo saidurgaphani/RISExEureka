@@ -214,38 +214,58 @@
 /* Navigation footer */
 .reg-nav {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: 14px;
   margin-top: 36px;
   padding-top: 24px;
   border-top: 1px solid #f1f5f9;
+  width: 100%;
+}
+
+.reg-nav__top {
+  width: 100%;
+}
+
+.reg-nav__top .btn {
+  width: 100%;
+  padding: 13px 24px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  border-radius: var(--rounded-full);
+}
+
+.reg-nav__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
   gap: 12px;
 }
 
-.reg-nav__left,
-.reg-nav__right {
+.reg-nav__bottom-left,
+.reg-nav__bottom-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+}
+
+.reg-nav__bottom .btn {
+  font-size: 0.875rem;
+  padding: 10px 18px;
 }
 
 @media (max-width: 480px) {
   .reg-nav {
-    flex-direction: column-reverse;
-    gap: 10px;
-    align-items: stretch;
-    margin-top: 24px;
+    margin-top: 22px;
     padding-top: 16px;
+    gap: 10px;
   }
-  .reg-nav__left,
-  .reg-nav__right {
-    width: 100%;
-    justify-content: stretch;
+  .reg-nav__top .btn {
+    padding: 11px 18px;
+    font-size: 0.875rem;
   }
-  .reg-nav button,
-  .reg-nav a {
-    width: 100%;
-    justify-content: center;
+  .reg-nav__bottom .btn {
+    padding: 8px 14px;
+    font-size: 0.8125rem;
   }
 }
 

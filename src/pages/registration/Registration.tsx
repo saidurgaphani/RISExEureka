@@ -103,24 +103,16 @@ export const Registration: React.FC = () => {
 
           {/* Navigation */}
           <div className="reg-nav">
-            <div className="reg-nav__left">
-              {reg.currentStep > 1 && (
-                <Button variant="ghost" onClick={reg.prevStep}>
-                  Previous
-                </Button>
-              )}
-            </div>
-            <div className="reg-nav__right">
-              <Button variant="ghost" onClick={reg.saveDraft}>
-                Save Draft
-              </Button>
+            {/* Top: Primary Action (Continue / Review Application) */}
+            <div className="reg-nav__top">
               {reg.currentStep < 5 ? (
-                <Button variant="primary" onClick={reg.nextStep}>
+                <Button variant="primary" fullWidth onClick={reg.nextStep}>
                   Continue
                 </Button>
               ) : (
                 <Button
                   variant="primary"
+                  fullWidth
                   onClick={() => {
                     if (reg.validateCurrentStep()) {
                       navigate('/register/review', { state: { formData: reg.formData } });
@@ -130,6 +122,24 @@ export const Registration: React.FC = () => {
                   Review Application
                 </Button>
               )}
+            </div>
+
+            {/* Bottom Row: Left - Previous, Right - Save Draft */}
+            <div className="reg-nav__bottom">
+              <div className="reg-nav__bottom-left">
+                {reg.currentStep > 1 ? (
+                  <Button variant="ghost" onClick={reg.prevStep}>
+                    Previous
+                  </Button>
+                ) : (
+                  <div />
+                )}
+              </div>
+              <div className="reg-nav__bottom-right">
+                <Button variant="ghost" onClick={reg.saveDraft}>
+                  Save Draft
+                </Button>
+              </div>
             </div>
           </div>
         </div>
