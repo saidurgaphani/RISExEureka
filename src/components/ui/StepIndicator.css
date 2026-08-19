@@ -1,135 +1,54 @@
 /* =========================================================================
-   StepIndicator — 5-step registration wizard progress
+   StepIndicator — Modular Stepper Styles
    ========================================================================= */
 
-/* Desktop */
-.step-indicator--desktop {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  padding: 12px 0 24px;
+.step-indicator-wrapper {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 28px;
+  padding: 0 4px;
 }
 
-.step-indicator--mobile {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .step-indicator--desktop {
-    display: none;
-  }
-  .step-indicator--mobile {
-    display: block;
-    padding: 8px 0 20px;
-  }
-}
-
-.step-indicator__step {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  cursor: default;
-  padding: 6px 12px;
-  border-radius: 100px;
-  transition: all 150ms ease;
-}
-
-.step-indicator__step:not(:disabled) {
-  cursor: pointer;
-}
-
-.step-indicator__step:not(:disabled):hover {
-  background: rgba(0, 0, 0, 0.03);
-}
-
-.step-indicator__circle {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f1f5f9;
-  color: #64748b;
-  flex-shrink: 0;
-  border: 1px solid #e2e8f0;
-  transition: all 180ms ease;
-}
-
-.step-indicator__number {
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-family: ui-monospace, SFMono-Regular, monospace;
-}
-
-.step-indicator__step--current .step-indicator__circle {
-  background-color: #0f172a;
-  color: #ffffff;
-  border-color: #0f172a;
-  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12);
-}
-
-.step-indicator__step--completed .step-indicator__circle {
-  background-color: #16a34a;
-  color: #ffffff;
-  border-color: #16a34a;
-}
-
-.step-indicator__label {
+.step-indicator-title {
   font-size: 0.8125rem;
   font-weight: 600;
   color: #64748b;
   white-space: nowrap;
   letter-spacing: -0.01em;
+  transition: color 150ms ease;
 }
 
-.step-indicator__step--current .step-indicator__label {
+[data-state="active"] .step-indicator-title {
   color: #0f172a;
   font-weight: 700;
 }
 
-.step-indicator__step--completed .step-indicator__label {
+[data-state="completed"] .step-indicator-title {
   color: #1e293b;
 }
 
-.step-indicator__connector {
-  width: 28px;
-  height: 2px;
-  background-color: #e2e8f0;
-  flex-shrink: 0;
-  transition: background-color 180ms ease;
-  margin: 0 2px;
-}
-
-.step-indicator__connector--active {
-  background-color: #16a34a;
-}
-
-/* Mobile */
-.step-indicator__mobile-bar {
-  height: 6px;
-  background-color: #e2e8f0;
-  border-radius: 100px;
-  overflow: hidden;
-}
-
-.step-indicator__mobile-fill {
-  height: 100%;
-  background-color: #0f172a;
-  border-radius: 100px;
-  transition: width 250ms ease-out;
-}
-
-.step-indicator__mobile-label {
-  margin-top: 8px;
+.step-indicator-mobile-status {
+  display: none;
+  margin-top: 10px;
+  text-align: center;
   font-size: 0.8125rem;
   color: #64748b;
-  text-align: center;
 }
 
-.step-indicator__mobile-label strong {
+.step-indicator-mobile-status strong {
   color: #0f172a;
+}
+
+@media (max-width: 640px) {
+  .step-indicator-wrapper {
+    margin-bottom: 20px;
+  }
+
+  .step-indicator-title {
+    display: none;
+  }
+
+  .step-indicator-mobile-status {
+    display: block;
+  }
 }

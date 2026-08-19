@@ -1,5 +1,12 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import {
+  Stepper,
+  StepperIndicator,
+  StepperItem,
+  StepperSeparator,
+  StepperTitle,
+  StepperTrigger,
+} from './stepper';
 import './StepIndicator.css';
 
 interface Step {
@@ -21,50 +28,39 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
   onStepClick,
 }) => {
   return (
-    <>
-      {/* Desktop step indicator */}
-      <nav className="step-indicator step-indicator--desktop" aria-label="Registration progress">
+    <div className="step-indicator-wrapper">
+      <Stepper value={currentStep} onValueChange={onStepClick} className="w-full items-center">
         {steps.map((step, index) => {
           const isCompleted = completedSteps.includes(step.number);
-          const isCurrent = currentStep === step.number;
-          const isClickable = onStepClick && (isCompleted || step.number <= Math.max(...completedSteps, currentStep));
+          const isClickable = Boolean(
+            onStepClick && (isCompleted || step.number <= Math.max(...completedSteps, currentStep))
+          );
 
           return (
-            <React.Fragment key={step.number}>
-              {index > 0 && (
-                <div className={`step-indicator__connector ${isCompleted || isCurrent ? 'step-indicator__connector--active' : ''}`} />
-              )}
-              <button
-                className={`step-indicator__step ${isCurrent ? 'step-indicator__step--current' : ''} ${isCompleted ? 'step-indicator__step--completed' : ''}`}
-                onClick={() => isClickable && onStepClick?.(step.number)}
-                disabled={!isClickable}
-                aria-current={isCurrent ? 'step' : undefined}
-              >
-                <span className="step-indicator__circle">
-                  {isCompleted ? <Check size={14} /> : (
-                    <span className="step-indicator__number">{String(step.number).padStart(2, '0')}</span>
-                  )}
-                </span>
-                <span className="step-indicator__label">{step.label}</span>
-              </button>
-            </React.Fragment>
+            <StepperItem
+              key={step.number}
+              step={step.number}
+              completed={isCompleted}
+              disabled={!isClickable}
+              className={index < steps.length - 1 ? 'flex-1' : ''}
+            >
+              <StepperTrigger className="cursor-pointer">
+                <StepperIndicator />
+                <StepperTitle className="step-indicator-title">
+                  {step.label}
+                </StepperTitle>
+              </StepperTrigger>
+              {index < steps.length - 1 && <StepperSeparator />}
+            </StepperItem>
           );
         })}
-      </nav>
+      </Stepper>
 
-      {/* Mobile compact progress */}
-      <nav className="step-indicator step-indicator--mobile" aria-label="Registration progress">
-        <div className="step-indicator__mobile-bar">
-          <div
-            className="step-indicator__mobile-fill"
-            style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
-          />
-        </div>
-        <p className="step-indicator__mobile-label">
-          Step {currentStep} of {steps.length}: <strong>{steps[currentStep - 1]?.label}</strong>
-        </p>
-      </nav>
-    </>
+      {/* Mobile step status label */}
+      <div className="step-indicator-mobile-status">
+        Step {currentStep} of {steps.length}: <strong>{steps[currentStep - 1]?.label}</strong>
+      </div>
+    </div>
   );
 };
 
