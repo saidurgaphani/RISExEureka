@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import type {
   ParticipantType, StartupStage, StartupDomain,
-  EurekaRegistrationStatus,
+  EurekaRegistrationStatus, ApplicationStatus,
 } from '../lib/database.types';
 
 /* -------------------------------------------------------------------------
@@ -698,21 +698,29 @@ export function useRegistration() {
         }
       }
 
-      // Update team status
-      const { error } = await supabase
+      // Update team status (DB trigger ensures unique registration_id if null)
+      const updatePayload: { application_status: ApplicationStatus; submitted_at: string; registration_id?: string } = {
+        application_status: 'submitted',
+        submitted_at: new Date().toISOString(),
+      };
+
+      if (newRegId) {
+        updatePayload.registration_id = newRegId;
+      }
+
+      const { data: updatedTeam, error } = await supabase
         .from('teams')
-        .update({
-          application_status: 'submitted',
-          registration_id: newRegId,
-          submitted_at: new Date().toISOString(),
-        })
-        .eq('id', finalTeamId);
+        .update(updatePayload)
+        .eq('id', finalTeamId)
+        .select('registration_id')
+        .single();
 
       if (error) throw error;
 
-      setRegistrationId(newRegId);
+      const finalRegId = updatedTeam?.registration_id || newRegId || 'RISE-EUR-SUBMITTED';
+      setRegistrationId(finalRegId);
       setLoading(false);
-      return { success: true, registrationId: newRegId };
+      return { success: true, registrationId: finalRegId };
     } catch (err: any) {
       setLoading(false);
       console.error('Submission error:', err);
