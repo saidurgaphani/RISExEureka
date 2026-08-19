@@ -23,15 +23,16 @@ import { AdminTeamDetail } from './pages/admin/AdminTeamDetail';
 import { AdminExport } from './pages/admin/AdminExport';
 import { AdminSettings } from './pages/admin/AdminSettings';
 
-// Judge portal
 import { JudgePortal } from './pages/judge/JudgePortal';
+import { SmoothScroll } from './components/layout/SmoothScroll';
 
 export function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
+      <SmoothScroll>
+        <BrowserRouter>
+          <ScrollToTop />
+          <Routes>
           {/* Public & Participant Routes */}
           <Route element={<AppLayout />}>
             <Route path="/" element={<Landing />} />
@@ -134,8 +135,9 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-    </AuthProvider>
-  );
+    </SmoothScroll>
+  </AuthProvider>
+);
 }
 
 export default App;
