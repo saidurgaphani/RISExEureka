@@ -32,6 +32,13 @@ export const Review: React.FC = () => {
           registrationId: res.registrationId,
           teamName: formData.teamDetails.teamName,
           eurekaTeamId: formData.eureka.eurekaTeamId,
+          teamLeaderName: formData.teamLeader.fullName,
+          teamLeaderEmail: formData.teamLeader.email,
+          participantType: formData.teamDetails.participantType,
+          startupStage: formData.teamDetails.startupStage,
+          startupDomain: formData.teamDetails.startupDomain,
+          teamSize: formData.teamDetails.teamSize,
+          submittedAt: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
         },
       });
     } else {

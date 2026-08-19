@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CheckCircle2, Copy, Check, LayoutDashboard } from 'lucide-react';
+import { CheckCircle2, Copy, Check, LayoutDashboard, Printer, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import './Success.css';
 
@@ -16,10 +16,18 @@ export const Success: React.FC = () => {
     registrationId?: string;
     teamName?: string;
     eurekaTeamId?: string;
+    teamLeaderName?: string;
+    teamLeaderEmail?: string;
+    participantType?: string;
+    startupStage?: string;
+    startupDomain?: string;
+    teamSize?: number;
+    submittedAt?: string;
   } | null;
 
-  const registrationId = state?.registrationId || 'RISE-EUR-2026';
+  const registrationId = state?.registrationId || 'RISE-EUR-0001';
   const teamName = state?.teamName || 'Your Team';
+  const submittedAt = state?.submittedAt || new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
   const copyRegId = async () => {
     await navigator.clipboard.writeText(registrationId);
@@ -37,32 +45,80 @@ export const Success: React.FC = () => {
     <div className="success-page">
       <div className="container">
         <div className="success-container animate-fade-in-up">
+          {/* Official Branding Header */}
+          <div className="success-brand-header">
+            <div className="success-brand-badge">
+              <ShieldCheck size={14} />
+              <span>Official Pitching Registration</span>
+            </div>
+            <span className="success-brand-sub">E-Cell IIT Bombay × RISE</span>
+          </div>
+
           <div className="success-icon-wrapper">
-            <CheckCircle2 size={64} className="success-icon" />
+            <CheckCircle2 size={48} className="success-icon" />
           </div>
 
           <h1 className="success-title">Application Submitted!</h1>
           <p className="success-subtitle">
-            Congratulations <strong>{teamName}</strong>, your application for RISExEureka! 2026 has been successfully received.
+            Congratulations <strong>{teamName}</strong>, your application for RISExEureka! 2026 has been successfully received and recorded.
           </p>
 
-          {/* Registration ID Banner */}
+          {/* Official Registration Slip Card */}
           <div className="reg-id-card">
-            <span className="reg-id-label">Official Registration ID</span>
+            <div className="reg-id-header">
+              <span className="reg-id-label">OFFICIAL REGISTRATION ID</span>
+              <span className="reg-id-status-pill">CONFIRMED</span>
+            </div>
             <div className="reg-id-row">
               <span className="reg-id-code">{registrationId}</span>
-              <Button
-                variant="ghost"
+              <button
+                type="button"
+                className="reg-id-copy-btn no-print"
                 onClick={copyRegId}
-                icon={copied ? <Check size={16} /> : <Copy size={16} />}
+                aria-label="Copy Registration ID"
               >
-                {copied ? 'Copied' : 'Copy ID'}
-              </Button>
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                <span>{copied ? 'Copied' : 'Copy ID'}</span>
+              </button>
             </div>
-            <p className="reg-id-hint">Save this ID for all event communications and status inquiries.</p>
+            <p className="reg-id-hint">Save this ID for all official communications, jury evaluations, and status inquiries.</p>
+
+            {/* Receipt Summary Grid */}
+            <div className="receipt-meta-grid">
+              <div className="receipt-meta-item">
+                <span className="receipt-meta-label">Team Name</span>
+                <span className="receipt-meta-val">{teamName}</span>
+              </div>
+              {state?.teamLeaderName && (
+                <div className="receipt-meta-item">
+                  <span className="receipt-meta-label">Team Leader</span>
+                  <span className="receipt-meta-val">{state.teamLeaderName}</span>
+                </div>
+              )}
+              {state?.teamLeaderEmail && (
+                <div className="receipt-meta-item">
+                  <span className="receipt-meta-label">Contact Email</span>
+                  <span className="receipt-meta-val">{state.teamLeaderEmail}</span>
+                </div>
+              )}
+              {state?.teamSize && (
+                <div className="receipt-meta-item">
+                  <span className="receipt-meta-label">Team Size</span>
+                  <span className="receipt-meta-val">{state.teamSize} Member{state.teamSize > 1 ? 's' : ''}</span>
+                </div>
+              )}
+              <div className="receipt-meta-item">
+                <span className="receipt-meta-label">Submitted On</span>
+                <span className="receipt-meta-val">{submittedAt}</span>
+              </div>
+              <div className="receipt-meta-item">
+                <span className="receipt-meta-label">Eureka! Referral Code</span>
+                <span className="receipt-meta-val font-mono">{REQUIRED_NEC_ID}</span>
+              </div>
+            </div>
           </div>
 
-          {/* Next Steps Checklist */}
+          {/* Next Steps Section */}
           <div className="next-steps-section">
             <h2 className="next-steps-title">Next Steps</h2>
             <div className="next-steps-list">
@@ -71,12 +127,12 @@ export const Success: React.FC = () => {
                 <div className="step-item-content">
                   <h3>Verify Official Eureka! Registration</h3>
                   <p>
-                    Ensure your team is registered on the national Eureka! platform using referral code:
+                    Ensure your team registration on the national IIT Bombay Eureka! portal uses referral code:
                   </p>
                   <div className="nec-inline-pill">
                     <code>{REQUIRED_NEC_ID}</code>
-                    <button onClick={copyNec} className="nec-copy-inline" aria-label="Copy NEC ID">
-                      {copiedNec ? <Check size={14} /> : <Copy size={14} />}
+                    <button onClick={copyNec} className="nec-copy-inline no-print" aria-label="Copy NEC ID">
+                      {copiedNec ? <Check size={13} /> : <Copy size={13} />}
                     </button>
                   </div>
                 </div>
@@ -104,8 +160,14 @@ export const Success: React.FC = () => {
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="success-actions">
+          {/* Print Footer Notice */}
+          <div className="print-footer-note print-only">
+            <p>This document serves as your official confirmation receipt for RISExEureka! 2026. Please retain a printed or digital copy for registration desk verification on Pitch Day.</p>
+            <p className="print-footer-url">RISExEureka! 2026 • E-Cell IIT Bombay</p>
+          </div>
+
+          {/* Screen Actions */}
+          <div className="success-actions no-print">
             <Button
               variant="primary"
               onClick={() => navigate('/dashboard')}
@@ -116,8 +178,9 @@ export const Success: React.FC = () => {
             <Button
               variant="secondary"
               onClick={() => window.print()}
+              icon={<Printer size={18} />}
             >
-              Print / Save Summary
+              Print Confirmation / Save PDF
             </Button>
           </div>
         </div>
@@ -125,3 +188,5 @@ export const Success: React.FC = () => {
     </div>
   );
 };
+
+export default Success;
