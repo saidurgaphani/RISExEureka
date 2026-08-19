@@ -675,15 +675,27 @@ export function useRegistration() {
         throw new Error('Could not persist team details to database.');
       }
 
-      // Generate registration ID
-      let newRegId = `RISE-EUR-${Math.floor(1000 + Math.random() * 9000)}`;
-      try {
-        const { data: regIdData, error: rpcErr } = await supabase.rpc('generate_registration_id');
-        if (!rpcErr && regIdData) {
-          newRegId = regIdData;
+      // Check if team already has a registration_id
+      const { data: teamRow } = await supabase
+        .from('teams')
+        .select('registration_id')
+        .eq('id', finalTeamId)
+        .single();
+
+      let newRegId = teamRow?.registration_id;
+
+      if (!newRegId) {
+        try {
+          const { data: regIdData, error: rpcErr } = await supabase.rpc('generate_registration_id');
+          if (!rpcErr && regIdData) {
+            newRegId = regIdData;
+          } else {
+            newRegId = `RISE-EUR-${String(Date.now()).slice(-6)}`;
+          }
+        } catch (rpcEx) {
+          console.warn('RPC registration ID fallback:', rpcEx);
+          newRegId = `RISE-EUR-${String(Date.now()).slice(-6)}`;
         }
-      } catch (rpcEx) {
-        console.warn('RPC registration ID fallback:', rpcEx);
       }
 
       // Update team status
