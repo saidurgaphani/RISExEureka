@@ -22,12 +22,6 @@ export const Navbar: React.FC = () => {
     <header className="navbar">
       <div className="navbar__inner container">
         <Link to="/" className="navbar__logo">
-          <img
-            src="/rise.jpeg"
-            alt="RISE Logo"
-            className="navbar__logo-img"
-            style={{ width: '28px', height: '28px', borderRadius: '6px', objectFit: 'cover', marginRight: '6px' }}
-          />
           <span className="navbar__logo-text">RISE</span>
           <span className="navbar__logo-accent">×</span>
           <span className="navbar__logo-text">Eureka!</span>

@@ -11,11 +11,6 @@ export const Footer: React.FC = () => {
         <div className="footer__grid">
           <div className="footer__brand">
             <div className="footer__logo">
-              <img
-                src="/rise.jpeg"
-                alt="RISE Logo"
-                style={{ width: '24px', height: '24px', borderRadius: '5px', objectFit: 'cover', marginRight: '6px' }}
-              />
               <span className="footer__logo-text">RISE</span>
               <span className="footer__logo-accent">×</span>
               <span className="footer__logo-text">Eureka!</span>
