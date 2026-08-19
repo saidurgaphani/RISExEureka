@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import type {
   ParticipantType, StartupStage, StartupDomain,
-  EurekaRegistrationStatus, ApplicationStatus,
+  EurekaRegistrationStatus,
 } from '../lib/database.types';
 
 /* -------------------------------------------------------------------------
@@ -675,49 +675,20 @@ export function useRegistration() {
         throw new Error('Could not persist team details to database.');
       }
 
-      // Check if team already has a registration_id
-      const { data: teamRow } = await supabase
-        .from('teams')
-        .select('registration_id')
-        .eq('id', finalTeamId)
-        .single();
-
-      let newRegId = teamRow?.registration_id;
-
-      if (!newRegId) {
-        try {
-          const { data: regIdData, error: rpcErr } = await supabase.rpc('generate_registration_id');
-          if (!rpcErr && regIdData) {
-            newRegId = regIdData;
-          } else {
-            newRegId = `RISE-EUR-${String(Date.now()).slice(-6)}`;
-          }
-        } catch (rpcEx) {
-          console.warn('RPC registration ID fallback:', rpcEx);
-          newRegId = `RISE-EUR-${String(Date.now()).slice(-6)}`;
-        }
-      }
-
-      // Update team status (DB trigger ensures unique registration_id if null)
-      const updatePayload: { application_status: ApplicationStatus; submitted_at: string; registration_id?: string } = {
-        application_status: 'submitted',
-        submitted_at: new Date().toISOString(),
-      };
-
-      if (newRegId) {
-        updatePayload.registration_id = newRegId;
-      }
-
+      // Update team status to submitted — the PostgreSQL trigger trg_assign_team_registration_id automatically computes and assigns a unique registration_id
       const { data: updatedTeam, error } = await supabase
         .from('teams')
-        .update(updatePayload)
+        .update({
+          application_status: 'submitted',
+          submitted_at: new Date().toISOString(),
+        })
         .eq('id', finalTeamId)
         .select('registration_id')
         .single();
 
       if (error) throw error;
 
-      const finalRegId = updatedTeam?.registration_id || newRegId || 'RISE-EUR-SUBMITTED';
+      const finalRegId = updatedTeam?.registration_id || 'RISE-EUR-SUBMITTED';
       setRegistrationId(finalRegId);
       setLoading(false);
       return { success: true, registrationId: finalRegId };
