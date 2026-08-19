@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Save, Clock } from 'lucide-react';
 import { StepIndicator } from '../../components/ui/StepIndicator';
@@ -22,6 +22,27 @@ const STEPS = [
 export const Registration: React.FC = () => {
   const navigate = useNavigate();
   const reg = useRegistration();
+
+  // Scroll to top when step changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  }, [reg.currentStep]);
+
+  // Scroll to first error when validation errors occur
+  useEffect(() => {
+    if (reg.errors && Object.keys(reg.errors).length > 0) {
+      setTimeout(() => {
+        const firstErrorEl = document.querySelector(
+          '.input-field--error, .eureka-field-error, .eureka-decl-item--error, [aria-invalid="true"]'
+        );
+        if (firstErrorEl) {
+          firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+        }
+      }, 50);
+    }
+  }, [reg.errors]);
 
   if (reg.loading) {
     return (

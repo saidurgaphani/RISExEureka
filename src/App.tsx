@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { ScrollToTop } from './components/layout/ScrollToTop';
 
 // Public pages
 import { Landing } from './pages/Landing';
@@ -29,6 +30,7 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           {/* Public & Participant Routes */}
           <Route element={<AppLayout />}>

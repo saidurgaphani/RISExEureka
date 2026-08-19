@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Edit3, CheckCircle, ArrowLeft, Send, AlertCircle } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
@@ -38,6 +38,12 @@ export const Review: React.FC = () => {
       setSubmitError(res.error || 'Submission failed. Please verify all required fields.');
     }
   };
+
+  useEffect(() => {
+    if (submitError) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    }
+  }, [submitError]);
 
   return (
     <div className="review-page">
