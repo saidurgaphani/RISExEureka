@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, AlertTriangle, ShieldCheck, Sparkles, ExternalLink, Info } from 'lucide-react';
 import { Input } from '../../../components/ui/Input';
-import { EurekaHeroBrand } from '../../../components/ui/EurekaLogo';
 import type { EurekaData, StepErrors } from '../../../hooks/useRegistration';
 
 interface EurekaVerificationProps {
@@ -37,13 +36,6 @@ export const EurekaVerification: React.FC<EurekaVerificationProps> = ({
 
   return (
     <div className="step-section eureka-step">
-      {/* Header Badge */}
-      <div className="eureka-step__brand-badge">
-        <div className="eureka-step__brand-wrapper">
-          <EurekaHeroBrand className="eureka-step__brand-logo" />
-        </div>
-      </div>
-
       <h2 className="step-section__title">Eureka! Verification & Declaration</h2>
       <p className="step-section__subtitle">
         Link your Eureka! registration and confirm your participation commitment
