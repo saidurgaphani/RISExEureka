@@ -1,0 +1,68 @@
+/* Admin Export Styles */
+
+.admin-export-page {
+  padding: var(--spacing-xxl) 0 var(--spacing-section);
+  min-height: calc(100vh - var(--nav-height));
+  background-color: var(--color-surface-soft);
+}
+
+.export-success-banner {
+  background-color: rgba(30, 168, 62, 0.1);
+  border: 1px solid rgba(30, 168, 62, 0.3);
+  color: var(--color-success);
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-radius: var(--rounded-xl);
+  font-weight: var(--font-weight-body-md-bold);
+  margin-bottom: var(--spacing-xxl);
+  text-align: center;
+}
+
+.export-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-xl);
+}
+
+@media (max-width: 992px) {
+  .export-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.export-card {
+  background-color: var(--color-canvas);
+  display: flex;
+  flex-direction: column;
+}
+
+.export-card__icon-wrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--rounded-xl);
+  background-color: var(--color-surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.export-card__title {
+  font-size: var(--font-size-subtitle-lg);
+  font-weight: var(--font-weight-subtitle-lg);
+  color: var(--color-ink-deep);
+  margin-bottom: var(--spacing-xs);
+}
+
+.export-card__desc {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+  line-height: 1.5;
+  margin-bottom: var(--spacing-xl);
+  flex: 1;
+}
+
+.export-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}

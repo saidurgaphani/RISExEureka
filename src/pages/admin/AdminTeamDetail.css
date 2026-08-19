@@ -1,0 +1,269 @@
+/* Admin Team Detail Styles */
+
+.admin-team-detail-page {
+  padding: var(--spacing-xxl) 0 var(--spacing-section);
+  min-height: calc(100vh - var(--nav-height));
+  background-color: var(--color-surface-soft);
+}
+
+.admin-team-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: var(--spacing-base);
+  color: var(--color-steel);
+}
+
+.admin-detail-header {
+  margin-bottom: var(--spacing-xxl);
+}
+
+.back-link {
+  margin-bottom: var(--spacing-md);
+}
+
+.detail-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.detail-meta-tags {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xs);
+}
+
+.detail-reg-id {
+  font-family: monospace;
+  font-weight: bold;
+  color: var(--color-primary);
+  font-size: var(--font-size-subtitle-md);
+}
+
+.detail-team-name {
+  font-size: var(--font-size-heading-lg);
+  font-weight: var(--font-weight-heading-lg);
+  color: var(--color-ink-deep);
+}
+
+.detail-team-sub {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+  margin-top: 2px;
+}
+
+/* 2-Column Grid */
+.admin-detail-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1.1fr;
+  gap: var(--spacing-xxl);
+}
+
+@media (max-width: 992px) {
+  .admin-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-detail-dossier,
+.admin-detail-ops {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+/* Dossier Card */
+.dossier-card {
+  background-color: var(--color-canvas);
+}
+
+.dossier-card__title {
+  font-size: var(--font-size-subtitle-lg);
+  font-weight: var(--font-weight-subtitle-lg);
+  color: var(--color-ink-deep);
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-lg);
+}
+
+@media (max-width: 600px) {
+  .dossier-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dossier-label {
+  font-size: var(--font-size-caption);
+  color: var(--color-steel);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.dossier-val {
+  font-size: var(--font-size-body-md-bold);
+  color: var(--color-ink);
+}
+
+/* Dossier Members */
+.dossier-members {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.dossier-member-box {
+  background-color: var(--color-surface-soft);
+  padding: var(--spacing-lg);
+  border-radius: var(--rounded-lg);
+}
+
+.dossier-member-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.dossier-member-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md) var(--spacing-xl);
+  font-size: var(--font-size-body-sm);
+  color: var(--color-charcoal);
+}
+
+.dossier-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+/* Dossier Pitch Stack */
+.dossier-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.dossier-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dossier-block p {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-charcoal);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.dossier-links-row {
+  display: flex;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  padding-top: var(--spacing-md);
+  border-top: 1px dashed var(--color-hairline);
+}
+
+.dossier-pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 6px 14px;
+  border-radius: var(--rounded-full);
+  background-color: var(--color-surface-soft);
+  color: var(--color-primary);
+  font-size: var(--font-size-body-sm-bold);
+  text-decoration: none;
+  border: 1px solid var(--color-hairline);
+}
+
+.dossier-pill-link:hover {
+  background-color: var(--color-hairline-soft);
+}
+
+/* Operations Column */
+.ops-card {
+  background-color: var(--color-canvas);
+}
+
+.ops-card__header-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+}
+
+.ops-card__title {
+  font-size: var(--font-size-subtitle-md);
+  font-weight: var(--font-weight-subtitle-md);
+  color: var(--color-ink-deep);
+}
+
+.ops-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.eureka-inspect-box {
+  background-color: var(--color-surface-soft);
+  padding: var(--spacing-md);
+  border-radius: var(--rounded-lg);
+  font-size: var(--font-size-body-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.note-input-row {
+  display: flex;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+}
+
+.admin-notes-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.no-notes-hint {
+  font-size: var(--font-size-caption);
+  color: var(--color-stone);
+}
+
+.note-timeline-item {
+  background-color: var(--color-surface-soft);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--rounded-lg);
+}
+
+.note-text {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-ink);
+}
+
+.note-date {
+  font-size: 10px;
+  color: var(--color-steel);
+  margin-top: 2px;
+  display: block;
+}

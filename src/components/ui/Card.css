@@ -1,0 +1,50 @@
+/* Card styles — DESIGN.md card variants */
+
+.card {
+  background-color: var(--color-canvas);
+  border-radius: var(--rounded-xl);
+  padding: var(--spacing-xl);
+  border: 1px solid var(--color-hairline-soft);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.card--clickable {
+  cursor: pointer;
+}
+
+.card--clickable:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-panel);
+}
+
+/* card-product-feature */
+.card--feature {
+  border-radius: var(--rounded-xxxl);
+  padding: var(--spacing-xxl);
+}
+
+/* card-icon-feature */
+.card--icon-feature {
+  border-radius: var(--rounded-xl);
+  padding: var(--spacing-xl);
+}
+
+/* card-promo-strip */
+.card--promo-strip {
+  background-color: var(--color-ink-deep);
+  color: var(--color-canvas);
+  border-radius: var(--rounded-xxxl);
+  padding: var(--spacing-section);
+  border: none;
+}
+
+/* card-checkout-summary */
+.card--checkout-summary {
+  border-radius: var(--rounded-xl);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-panel);
+}
+
+.card--default {
+  border-radius: var(--rounded-xl);
+}

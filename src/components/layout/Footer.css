@@ -1,0 +1,125 @@
+/* Footer — DESIGN.md footer-region */
+
+.footer {
+  background-color: var(--color-canvas);
+  border-top: 1px solid var(--color-hairline-soft);
+  padding: var(--spacing-section) 0 var(--spacing-xxl);
+  margin-top: auto;
+}
+
+.footer__inner {
+  max-width: var(--container-max-width);
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: var(--spacing-xxxl);
+}
+
+@media (max-width: 768px) {
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-xxl);
+  }
+}
+
+@media (max-width: 480px) {
+  .footer__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.footer__logo {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.footer__logo-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-ink-deep);
+}
+
+.footer__logo-accent {
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--color-primary);
+}
+
+.footer__tagline {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+  max-width: 280px;
+}
+
+.footer__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.footer__heading {
+  font-size: var(--font-size-body-sm-bold);
+  font-weight: var(--font-weight-body-sm-bold);
+  color: var(--color-ink);
+  margin-bottom: var(--spacing-xxs);
+}
+
+.footer__link {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer__link:hover {
+  color: var(--color-ink);
+}
+
+.footer__nec {
+  font-size: var(--font-size-caption);
+  color: var(--color-steel);
+}
+
+.footer__nec-value {
+  font-size: var(--font-size-body-sm-bold);
+  font-weight: var(--font-weight-body-sm-bold);
+  color: var(--color-ink);
+  font-family: monospace;
+}
+
+.footer__deadline {
+  font-size: var(--font-size-caption);
+  color: var(--color-attention);
+  font-weight: var(--font-weight-caption-bold);
+}
+
+.footer__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-xxxl);
+  padding-top: var(--spacing-xl);
+  border-top: 1px solid var(--color-hairline-soft);
+}
+
+@media (max-width: 480px) {
+  .footer__bottom {
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    text-align: center;
+  }
+}
+
+.footer__legal {
+  font-size: var(--font-size-caption);
+  color: var(--color-stone);
+}

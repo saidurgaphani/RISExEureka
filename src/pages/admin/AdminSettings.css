@@ -1,0 +1,105 @@
+/* Admin Settings Styles */
+
+.admin-settings-page {
+  padding: var(--spacing-xxl) 0 var(--spacing-section);
+  min-height: calc(100vh - var(--nav-height));
+  background-color: var(--color-surface-soft);
+}
+
+.settings-alert {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--rounded-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xl);
+  font-weight: var(--font-weight-body-md-bold);
+}
+
+.settings-alert--success {
+  background-color: rgba(30, 168, 62, 0.1);
+  border: 1px solid rgba(30, 168, 62, 0.3);
+  color: var(--color-success);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1.1fr;
+  gap: var(--spacing-xxl);
+}
+
+@media (max-width: 992px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-section-title {
+  font-size: var(--font-size-subtitle-lg);
+  font-weight: var(--font-weight-subtitle-lg);
+  color: var(--color-ink-deep);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-xs);
+  border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.settings-section-desc {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+  margin-bottom: var(--spacing-lg);
+}
+
+.settings-fields-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+@media (max-width: 600px) {
+  .settings-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-toggle-box {
+  background-color: var(--color-surface-soft);
+  padding: var(--spacing-lg);
+  border-radius: var(--rounded-xl);
+  border: 1px solid var(--color-hairline);
+}
+
+.toggle-label {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.toggle-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-primary);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.toggle-label strong {
+  font-size: var(--font-size-body-md-bold);
+  color: var(--color-ink);
+  display: block;
+}
+
+.toggle-label p {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+  margin-top: 2px;
+}

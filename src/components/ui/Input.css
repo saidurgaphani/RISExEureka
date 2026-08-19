@@ -1,0 +1,83 @@
+/* =============================================================================
+   Input Component Styles
+   Implements DESIGN.md text-input, text-input-focused, text-input-error
+   ============================================================================= */
+
+.input-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+}
+
+.input-field__label {
+  font-size: var(--font-size-body-sm-bold);
+  font-weight: var(--font-weight-body-sm-bold);
+  line-height: var(--line-height-body-sm-bold);
+  letter-spacing: var(--letter-spacing-body-sm-bold);
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.input-field__optional {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-caption);
+  color: var(--color-stone);
+}
+
+.input-field__input {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-body-md);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-body-md);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--spacing-md);
+  height: 44px;
+  width: 100%;
+  transition: border-color var(--transition-fast);
+}
+
+.input-field__input::placeholder {
+  color: var(--color-stone);
+}
+
+.input-field__input:focus {
+  outline: none;
+  border: 2px solid var(--color-fb-blue);
+  padding: calc(var(--spacing-md) - 1px);
+}
+
+/* Error state */
+.input-field--error .input-field__input {
+  border-color: var(--color-critical-strong);
+}
+
+.input-field--error .input-field__input:focus {
+  border-color: var(--color-critical-strong);
+  border-width: 2px;
+}
+
+.input-field__error {
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--color-critical-strong);
+}
+
+.input-field__helper {
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--color-steel);
+}
+
+/* Disabled */
+.input-field__input:disabled {
+  background-color: var(--color-surface-soft);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}

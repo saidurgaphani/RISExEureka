@@ -1,0 +1,777 @@
+/* =========================================================================
+   Registration Wizard Master Stylesheet
+   Clean architecture, spacious layout, modern card system & step forms
+   ========================================================================= */
+
+.registration {
+  padding: 32px 0 80px;
+  min-height: calc(100vh - var(--nav-height));
+  background-color: #fbfbfd;
+}
+
+/* Outer card container for the wizard */
+.reg-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.reg-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  padding: 36px 32px;
+  position: relative;
+}
+
+@media (max-width: 640px) {
+  .registration {
+    padding: 16px 0 48px;
+  }
+  .reg-container {
+    padding: 0 12px;
+  }
+  .reg-card {
+    padding: 24px 18px;
+    border-radius: 16px;
+  }
+}
+
+/* Header */
+.reg-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.reg-header__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 100px;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 12px;
+  letter-spacing: 0.02em;
+}
+
+.reg-header__title {
+  font-size: 1.875rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.reg-header__subtitle {
+  font-size: 0.9375rem;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Autosave bar */
+.reg-autosave {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 24px;
+  margin: 12px 0 20px;
+}
+
+.reg-autosave__status {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+}
+
+.reg-autosave__status--saved {
+  color: #16a34a;
+  background: #f0fdf4;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #dcfce7;
+}
+
+.reg-autosave__status--error {
+  color: #dc2626;
+}
+
+/* Step Content Section */
+.step-section {
+  width: 100%;
+}
+
+.step-section__title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+
+.step-section__subtitle {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+.step-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.step-fields__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 580px) {
+  .step-fields__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.step-conditional {
+  animation: fadeInUp 200ms ease-out;
+}
+
+/* Member card */
+.member-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.member-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Solo message */
+.solo-message {
+  background-color: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.solo-message__icon {
+  color: #16a34a;
+  margin-bottom: 8px;
+}
+
+.solo-message__text {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #334155;
+  margin: 0;
+}
+
+/* Info Box */
+.info-box {
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 0.8125rem;
+  color: #0369a1;
+  line-height: 1.55;
+}
+
+.info-box p {
+  margin: 0;
+}
+
+/* Navigation footer */
+.reg-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.reg-nav__left,
+.reg-nav__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Loading & Closed states */
+.reg-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  gap: 16px;
+  color: #64748b;
+}
+
+.reg-loading__spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #e2e8f0;
+  border-right-color: #0f172a;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.reg-closed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  gap: 16px;
+  text-align: center;
+  color: #64748b;
+  padding: 40px 20px;
+}
+
+.reg-closed h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+/* =========================================================================
+   STEP 5: EUREKA! VERIFICATION SPECIFIC STYLES
+   ========================================================================= */
+
+.eureka-step__brand-badge {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.eureka-step__brand-wrapper {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 6px 16px;
+  border-radius: 100px;
+  display: inline-flex;
+}
+
+.eureka-step__brand-logo {
+  transform: scale(0.85);
+  transform-origin: center;
+}
+
+/* Mandatory NEC Referral Card */
+.eureka-nec-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-radius: 16px;
+  padding: 22px 24px;
+  color: #ffffff;
+  margin-bottom: 28px;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+}
+
+.eureka-nec-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.eureka-nec-card__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eureka-nec-card__sparkle {
+  color: #fbbf24;
+}
+
+.eureka-nec-card__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.eureka-nec-card__tag {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.eureka-nec-card__action-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.eureka-nec-card__code-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eureka-nec-card__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffffff;
+}
+
+.eureka-nec-card__copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.eureka-nec-card__copy-btn:hover {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+.eureka-nec-card__copy-btn--copied {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+
+.eureka-nec-card__instructions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 12px;
+}
+
+.eureka-nec-card__instructions strong {
+  color: #ffffff;
+}
+
+@media (max-width: 540px) {
+  .eureka-nec-card__action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .eureka-nec-card__copy-btn {
+    justify-content: center;
+  }
+}
+
+/* Eureka Field Group */
+.eureka-field-group {
+  margin-bottom: 24px;
+}
+
+.eureka-field-group__label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 12px;
+}
+
+.eureka-required-mark {
+  color: #e11d48;
+  margin-left: 4px;
+}
+
+/* Selection Cards Grid */
+.eureka-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .eureka-options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eureka-option-card {
+  position: relative;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 180ms ease;
+  display: block;
+}
+
+.eureka-option-card:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.eureka-option-card--active {
+  border-color: #0f172a;
+  background: #f8fafc;
+  box-shadow: 0 0 0 1px #0f172a;
+}
+
+.eureka-option-card__radio {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.eureka-option-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.eureka-option-card__indicator {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 150ms ease;
+}
+
+.eureka-option-card--active .eureka-option-card__indicator {
+  border-color: #0f172a;
+  background: #0f172a;
+}
+
+.eureka-option-card--active .eureka-option-card__indicator::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.eureka-option-card__title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.eureka-option-card__desc {
+  font-size: 0.8125rem;
+  color: #64748b;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.eureka-conditional-input {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+
+/* Declarations Box */
+.eureka-declarations-card {
+  background: #fafaf9;
+  border: 1px solid #e7e5e4;
+  border-radius: 16px;
+  padding: 22px 20px;
+  margin-top: 28px;
+}
+
+.eureka-declarations-card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e7e5e4;
+}
+
+.eureka-declarations-card__icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.eureka-declarations-card__title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1c1917;
+  margin: 0 0 2px;
+}
+
+.eureka-declarations-card__subtitle {
+  font-size: 0.8125rem;
+  color: #78716c;
+  margin: 0;
+}
+
+.eureka-declarations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Individual Declaration Item */
+.eureka-decl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #ffffff;
+  border: 1.5px solid #e7e5e4;
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 150ms ease;
+  user-select: none;
+}
+
+.eureka-decl-item:hover {
+  border-color: #d6d3d1;
+  background: #fdfdfd;
+}
+
+.eureka-decl-item--checked {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+.eureka-decl-item--error {
+  border-color: #f43f5e;
+  background: #fff1f2;
+}
+
+.eureka-decl-item__checkbox-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.eureka-decl-item__native-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.eureka-decl-item__custom-box {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  transition: all 150ms ease;
+}
+
+.eureka-decl-item--checked .eureka-decl-item__custom-box {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+.eureka-decl-item__text-wrap {
+  flex: 1;
+}
+
+.eureka-decl-item__headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1c1917;
+  margin-bottom: 4px;
+}
+
+.eureka-decl-item__badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  padding: 1px 7px;
+  border-radius: 100px;
+}
+
+.eureka-decl-item--checked .eureka-decl-item__badge {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.eureka-decl-item__description {
+  font-size: 0.8125rem;
+  color: #57534e;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.eureka-field-error {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dc2626;
+  margin: 4px 0 0 4px;
+}
+
+/* Must register immediately notice */
+.eureka-must-register-box {
+  background: #fffbeb;
+  border: 1.5px solid #fde68a;
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 16px;
+  margin-bottom: 24px;
+}
+
+.eureka-must-register-box__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.eureka-must-register-box__icon {
+  color: #b45309;
+  flex-shrink: 0;
+}
+
+.eureka-must-register-box__title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #92400e;
+}
+
+.eureka-must-register-box__text {
+  font-size: 0.84375rem;
+  color: #78350f;
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+
+.eureka-must-register-steps {
+  background: #ffffff;
+  border: 1px solid #fef3c7;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.eureka-step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: #451a03;
+  line-height: 1.45;
+}
+
+.eureka-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fef3c7;
+  color: #92400e;
+  font-weight: 700;
+  font-size: 0.6875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.eureka-must-register-actions {
+  margin-bottom: 12px;
+}
+
+.eureka-portal-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #d97706;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  transition: all 150ms ease;
+}
+
+.eureka-portal-link-btn:hover {
+  background: #b45309;
+  transform: translateY(-1px);
+}
+
+.eureka-must-register-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #92400e;
+  line-height: 1.4;
+}

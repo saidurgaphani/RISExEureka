@@ -1,0 +1,67 @@
+/* Button with Icon styles — Single Line Flex pill */
+
+.btn-with-icon-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-body-md, 15px);
+  font-weight: 600;
+  font-family: var(--font-family, inherit);
+  border-radius: var(--rounded-full, 9999px);
+  height: 52px;
+  padding: 0 64px 0 28px;
+  background-color: var(--color-ink-deep, #0a1317);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  width: fit-content;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn-with-icon-wrapper:hover {
+  padding-left: 64px;
+  padding-right: 28px;
+  background-color: #000000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+
+.btn-with-icon-text {
+  position: relative;
+  z-index: 2;
+  transition: all 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  white-space: nowrap;
+  display: inline-block;
+  line-height: 1;
+}
+
+.btn-with-icon-circle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  background-color: #ffffff;
+  color: #0a1317;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.btn-with-icon-wrapper:hover .btn-with-icon-circle {
+  right: calc(100% - 46px);
+  transform: translateY(-50%) rotate(45deg);
+  background-color: #ffffff;
+  color: var(--color-primary, #0064e0);
+}

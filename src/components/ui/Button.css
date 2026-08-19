@@ -1,0 +1,152 @@
+/* =============================================================================
+   Button Component Styles
+   Implements DESIGN.md button variants exactly
+   ============================================================================= */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  font-family: var(--font-family);
+  font-size: var(--font-size-button-md);
+  font-weight: var(--font-weight-button-md);
+  line-height: var(--line-height-button-md);
+  letter-spacing: var(--letter-spacing-button-md);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  user-select: none;
+  position: relative;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.btn--full-width {
+  width: 100%;
+}
+
+/* -------------------------------------------------------------------------
+   Primary — Black pill for marketing CTAs
+   DESIGN.md: button-primary
+   ------------------------------------------------------------------------- */
+.btn--primary {
+  background-color: var(--color-ink-button);
+  color: var(--color-on-ink-button);
+  padding: 14px 30px;
+  border-radius: var(--rounded-full);
+}
+
+.btn--primary:active:not(:disabled) {
+  background-color: var(--color-charcoal);
+}
+
+.btn--primary:disabled {
+  background-color: var(--color-disabled-text);
+  color: var(--color-canvas);
+}
+
+/* -------------------------------------------------------------------------
+   Buy CTA — Cobalt pill for commerce flows
+   DESIGN.md: button-buy-cta
+   ------------------------------------------------------------------------- */
+.btn--buy-cta {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  padding: 14px 30px;
+  border-radius: var(--rounded-full);
+}
+
+.btn--buy-cta:active:not(:disabled) {
+  background-color: var(--color-primary-deep);
+}
+
+/* -------------------------------------------------------------------------
+   Secondary — Outlined ghost CTA
+   DESIGN.md: button-secondary
+   ------------------------------------------------------------------------- */
+.btn--secondary {
+  background-color: transparent;
+  color: var(--color-ink-deep);
+  padding: 12px 28px;
+  border-radius: var(--rounded-full);
+  border: 2px solid var(--color-ink-deep);
+}
+
+.btn--secondary:active:not(:disabled) {
+  background-color: var(--color-surface-soft);
+}
+
+/* -------------------------------------------------------------------------
+   Ghost — Quieter outlined variant
+   DESIGN.md: button-ghost
+   ------------------------------------------------------------------------- */
+.btn--ghost {
+  background-color: transparent;
+  color: var(--color-ink-deep);
+  padding: 10px 22px;
+  border-radius: var(--rounded-full);
+  border: 2px solid rgba(10, 19, 23, 0.12);
+}
+
+.btn--ghost:active:not(:disabled) {
+  background-color: var(--color-surface-soft);
+}
+
+/* -------------------------------------------------------------------------
+   Pill Tab — Category navigation pills
+   DESIGN.md: button-pill-tab + button-pill-tab-active
+   ------------------------------------------------------------------------- */
+.btn--pill-tab {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--font-size-body-sm-bold);
+  font-weight: var(--font-weight-body-sm-bold);
+  padding: 8px 16px;
+  border-radius: var(--rounded-full);
+  border: 1px solid var(--color-hairline);
+}
+
+.btn--pill-tab.btn--active {
+  background-color: var(--color-ink-deep);
+  color: var(--color-canvas);
+  border-color: var(--color-ink-deep);
+}
+
+/* -------------------------------------------------------------------------
+   Loading State
+   ------------------------------------------------------------------------- */
+.btn--loading .btn__label {
+  opacity: 0;
+}
+
+.btn__spinner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 600ms linear infinite;
+}
+
+/* -------------------------------------------------------------------------
+   Icon
+   ------------------------------------------------------------------------- */
+.btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+
+.btn__icon svg {
+  width: 100%;
+  height: 100%;
+}

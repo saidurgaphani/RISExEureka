@@ -1,0 +1,90 @@
+/* Table styles — DESIGN.md tech-specs-table influence */
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-hairline-soft);
+  border-radius: var(--rounded-xl);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table thead {
+  background-color: var(--color-surface-soft);
+}
+
+.data-table th {
+  font-size: var(--font-size-body-sm-bold);
+  font-weight: var(--font-weight-body-sm-bold);
+  letter-spacing: var(--letter-spacing-body-sm-bold);
+  color: var(--color-ink);
+  text-align: left;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-hairline-soft);
+  white-space: nowrap;
+}
+
+.data-table__th--sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.data-table__th--sortable:hover {
+  color: var(--color-primary);
+}
+
+.data-table__th-content {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+}
+
+.data-table__sort-icon {
+  font-size: 12px;
+}
+
+.data-table td {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-ink);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table__row--clickable {
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.data-table__row--clickable:hover {
+  background-color: var(--color-surface-soft);
+}
+
+.data-table__empty,
+.data-table__loading {
+  text-align: center;
+  padding: var(--spacing-section) var(--spacing-xl) !important;
+  color: var(--color-steel);
+  font-size: var(--font-size-body-md);
+}
+
+.data-table__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+}
+
+.data-table__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-hairline);
+  border-right-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 600ms linear infinite;
+}

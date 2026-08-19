@@ -1,0 +1,205 @@
+/* Success Page Styles */
+
+.success-page {
+  padding: var(--spacing-section) 0;
+  min-height: calc(100vh - var(--nav-height));
+  background-color: var(--color-surface-soft);
+  display: flex;
+  align-items: center;
+}
+
+.success-container {
+  max-width: 680px;
+  margin: 0 auto;
+  background-color: var(--color-canvas);
+  border-radius: var(--rounded-xxxl);
+  padding: var(--spacing-section-sm);
+  box-shadow: var(--shadow-panel);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .success-container {
+    padding: var(--spacing-xl);
+  }
+}
+
+.success-icon-wrapper {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background-color: rgba(30, 168, 62, 0.1);
+  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--spacing-lg);
+}
+
+.success-title {
+  font-size: var(--font-size-heading-md);
+  font-weight: var(--font-weight-heading-md);
+  color: var(--color-ink-deep);
+  margin-bottom: var(--spacing-xs);
+}
+
+.success-subtitle {
+  font-size: var(--font-size-subtitle-md);
+  color: var(--color-charcoal);
+  line-height: 1.5;
+  margin-bottom: var(--spacing-xxl);
+}
+
+/* Registration ID Card */
+.reg-id-card {
+  background-color: var(--color-surface-soft);
+  border: 1px dashed var(--color-hairline);
+  border-radius: var(--rounded-xl);
+  padding: var(--spacing-xl);
+  margin-bottom: var(--spacing-xxl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.reg-id-label {
+  font-size: var(--font-size-caption);
+  color: var(--color-steel);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.reg-id-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.reg-id-code {
+  font-size: var(--font-size-heading-md);
+  font-weight: 800;
+  color: var(--color-primary);
+  letter-spacing: 1.5px;
+  font-family: monospace;
+}
+
+.reg-id-hint {
+  font-size: var(--font-size-caption);
+  color: var(--color-stone);
+}
+
+/* Next Steps */
+.next-steps-section {
+  text-align: left;
+  margin-bottom: var(--spacing-xxl);
+  border-top: 1px solid var(--color-hairline-soft);
+  padding-top: var(--spacing-xl);
+}
+
+.next-steps-title {
+  font-size: var(--font-size-subtitle-lg);
+  font-weight: var(--font-weight-subtitle-lg);
+  color: var(--color-ink-deep);
+  margin-bottom: var(--spacing-lg);
+}
+
+.next-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.next-step-item {
+  display: flex;
+  gap: var(--spacing-lg);
+  align-items: flex-start;
+}
+
+.step-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--color-ink-deep);
+  color: var(--color-canvas);
+  font-size: var(--font-size-caption-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-item-content h3 {
+  font-size: var(--font-size-body-md-bold);
+  font-weight: var(--font-weight-body-md-bold);
+  color: var(--color-ink);
+  margin-bottom: 2px;
+}
+
+.step-item-content p {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+  line-height: 1.5;
+}
+
+.nec-inline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  background-color: var(--color-surface-soft);
+  padding: 4px 10px;
+  border-radius: var(--rounded-full);
+  margin-top: 6px;
+  border: 1px solid var(--color-hairline);
+}
+
+.nec-inline-pill code {
+  font-size: var(--font-size-body-sm-bold);
+  font-weight: bold;
+  color: var(--color-primary);
+  font-family: monospace;
+}
+
+.nec-copy-inline {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--color-steel);
+  display: flex;
+  align-items: center;
+}
+
+.nec-copy-inline:hover {
+  color: var(--color-ink);
+}
+
+/* Actions */
+.success-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .success-container,
+  .success-container * {
+    visibility: visible;
+  }
+  .success-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none;
+    padding: 0;
+  }
+  .success-actions,
+  .navbar,
+  .footer {
+    display: none !important;
+  }
+}

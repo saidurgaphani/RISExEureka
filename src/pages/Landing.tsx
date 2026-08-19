@@ -1,0 +1,359 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Users, Lightbulb,
+  Copy, Check, Clock,
+  Shield, TrendingUp
+} from 'lucide-react';
+import { Button } from '../components/ui/Button';
+import { Accordion } from '../components/ui/Accordion';
+import FluidFlowGrid from '../components/ui/fluid-flow-grid';
+import ButtonWithIcon from '../components/ui/button-witn-icon';
+import { EurekaHeroBrand } from '../components/ui/EurekaLogo';
+import FeatureSections from '../components/ui/feature-sections';
+import { useAuth } from '../contexts/AuthContext';
+import { supabase } from '../lib/supabase';
+import './Landing.css';
+
+const NEC_ID = 'NEC2685106';
+
+export const Landing: React.FC = () => {
+  const { user, appUser, loading } = useAuth();
+  const navigate = useNavigate();
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (loading || !user) return;
+
+    if (appUser?.role === 'admin') {
+      navigate('/admin', { replace: true });
+      return;
+    }
+
+    if (appUser?.role === 'judge') {
+      navigate('/judge', { replace: true });
+      return;
+    }
+
+    // Check if authenticated participant has already submitted a team application
+    supabase
+      .from('teams')
+      .select('id, application_status')
+      .eq('leader_user_id', user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data || data.application_status === 'draft') {
+          navigate('/register', { replace: true });
+        } else {
+          navigate('/dashboard', { replace: true });
+        }
+      });
+  }, [user, appUser, loading, navigate]);
+
+  const copyNecId = async () => {
+    await navigator.clipboard.writeText(NEC_ID);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const faqItems = [
+    {
+      question: 'Who is eligible to participate?',
+      answer: 'Any student team with an innovative startup idea or prototype is eligible. Maximum team size is 3 members including the Team Leader.',
+    },
+    {
+      question: 'What is the required Eureka! referral ID?',
+      answer: 'All teams must register on the official Eureka! platform using referral code NEC2685106. You will need to provide your Eureka! Registration ID during application.',
+    },
+    {
+      question: 'What is the registration deadline?',
+      answer: 'Registrations close on 20 August 2026. All team details and Eureka! verification must be submitted before this date.',
+    },
+    {
+      question: 'What happens after registration?',
+      answer: 'Teams will receive a pitching slot for the campus event. You will present your idea to a jury of investors and industry mentors.',
+    },
+    {
+      question: 'Is there a registration fee?',
+      answer: 'No, participation in RISExEureka! is completely free.',
+    },
+  ];
+
+  const handleHeroAction = async () => {
+    if (!user) {
+      navigate('/signup');
+      return;
+    }
+
+    const { data } = await supabase
+      .from('teams')
+      .select('id, application_status')
+      .eq('leader_user_id', user.id)
+      .maybeSingle();
+
+    if (!data || data.application_status === 'draft') {
+      navigate('/register');
+    } else {
+      navigate('/dashboard');
+    }
+  };
+
+  return (
+    <div className="landing">
+      {/* Promo Banner */}
+      <div className="landing__banner">
+        <div className="container">
+          <p className="landing__banner-text">
+            <Clock size={14} />
+            Registrations close <strong>20 August 2026</strong> — Apply now
+          </p>
+        </div>
+      </div>
+
+      {/* Hero Section with Interactive Fluid Grid Background */}
+      <FluidFlowGrid className="landing__hero-flow-container">
+        <section className="landing__hero">
+          <div className="container">
+            <div className="hero__content">
+              <h1 className="hero__title hero__title--brand-lockup">
+                <span className="hero__title-rise">RISE</span>
+                <span className="hero__title-accent">×</span>
+                <EurekaHeroBrand className="hero__title-eureka-brand" />
+              </h1>
+              <p className="hero__tagline">Pitch. Validate. Rise.</p>
+              <p className="hero__description">
+                Apply to pitch your startup idea at the Eureka! 2026 campus competition.
+                Get expert feedback, connect with mentors, and compete for further opportunities.
+              </p>
+              <div className="hero__actions">
+                <ButtonWithIcon
+                  onClick={handleHeroAction}
+                  text="Register Your Team"
+                />
+              </div>
+              <p className="hero__deadline">
+                <Clock size={14} />
+                Registrations close 20 August 2026
+              </p>
+            </div>
+          </div>
+        </section>
+      </FluidFlowGrid>
+
+      {/* Opportunity Section */}
+      <section className="landing__section" id="opportunity">
+        <div className="container">
+          <FeatureSections />
+        </div>
+      </section>
+
+      {/* How It Works — Redesigned Interactive Pipeline */}
+      <section className="landing__section landing__section--soft" id="how-it-works">
+        <div className="container">
+          <div className="section__header">
+            <h2 className="section__title">How It Works</h2>
+            <p className="section__subtitle">A clear 4-stage pipeline from team registration to the competition stage</p>
+          </div>
+
+          <div className="pipeline-grid">
+            {/* Step 1 */}
+            <div className="pipeline-card">
+              <div className="pipeline-card__header">
+                <div className="pipeline-card__step-badge">
+                  <span className="pipeline-card__step-num">01</span>
+                </div>
+                <span className="pipeline-card__pill">5-Min Application</span>
+              </div>
+              <h3 className="pipeline-card__title">Register Your Team</h3>
+              <p className="pipeline-card__desc">
+                Assemble your squad of up to 3 members. Complete the streamlined 5-step application with your startup overview.
+              </p>
+              <div className="pipeline-card__footer">
+                <span className="pipeline-card__bullet">• Team Leader + 2 Members</span>
+                <span className="pipeline-card__bullet">• Instant Autosave</span>
+              </div>
+            </div>
+
+            {/* Step 2 */}
+            <div className="pipeline-card pipeline-card--highlight">
+              <div className="pipeline-card__header">
+                <div className="pipeline-card__step-badge pipeline-card__step-badge--accent">
+                  <span className="pipeline-card__step-num">02</span>
+                </div>
+                <span className="pipeline-card__pill pipeline-card__pill--accent">Required Code</span>
+              </div>
+              <h3 className="pipeline-card__title">Eureka! Verification</h3>
+              <p className="pipeline-card__desc">
+                Register on the official Eureka! platform using referral ID <strong>NEC2685106</strong> to verify competition eligibility.
+              </p>
+              <div className="pipeline-card__footer">
+                <span className="pipeline-card__bullet">• Mandatory Referral ID</span>
+                <span className="pipeline-card__bullet">• Verified Eligibility</span>
+              </div>
+            </div>
+
+            {/* Step 3 */}
+            <div className="pipeline-card">
+              <div className="pipeline-card__header">
+                <div className="pipeline-card__step-badge">
+                  <span className="pipeline-card__step-num">03</span>
+                </div>
+                <span className="pipeline-card__pill">Live Portal</span>
+              </div>
+              <h3 className="pipeline-card__title">Get Pitch Slot</h3>
+              <p className="pipeline-card__desc">
+                Track status in your participant dashboard. Receive your designated pitch time, stage room, and presentation deck rules.
+              </p>
+              <div className="pipeline-card__footer">
+                <span className="pipeline-card__bullet">• Automated Scheduling</span>
+                <span className="pipeline-card__bullet">• Deck Upload Center</span>
+              </div>
+            </div>
+
+            {/* Step 4 */}
+            <div className="pipeline-card">
+              <div className="pipeline-card__header">
+                <div className="pipeline-card__step-badge">
+                  <span className="pipeline-card__step-num">04</span>
+                </div>
+                <span className="pipeline-card__pill">Main Stage</span>
+              </div>
+              <h3 className="pipeline-card__title">Pitch & Win</h3>
+              <p className="pipeline-card__desc">
+                Deliver your 5-minute live pitch to our expert jury panel. Receive real-time critique, mentor connections, and awards.
+              </p>
+              <div className="pipeline-card__footer">
+                <span className="pipeline-card__bullet">• 5-Min Pitch + Q&A</span>
+                <span className="pipeline-card__bullet">• Grants & Incubation</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Eligibility */}
+      <section className="landing__section" id="eligibility">
+        <div className="container">
+          <div className="section__header">
+            <h2 className="section__title">Eligibility</h2>
+            <p className="section__subtitle">Make sure your team qualifies before applying</p>
+          </div>
+          <div className="eligibility__grid">
+            <div className="eligibility__tile">
+              <Users size={32} strokeWidth={1.5} />
+              <h3>1 to 3 Members</h3>
+              <p>Team Leader plus up to 2 members</p>
+            </div>
+            <div className="eligibility__tile">
+              <Lightbulb size={32} strokeWidth={1.5} />
+              <h3>Early-Stage Idea</h3>
+              <p>Idea, prototype, or early MVP stage</p>
+            </div>
+            <div className="eligibility__tile">
+              <TrendingUp size={32} strokeWidth={1.5} />
+              <h3>Student Led</h3>
+              <p>Current college / university students</p>
+            </div>
+            <div className="eligibility__tile">
+              <Shield size={32} strokeWidth={1.5} />
+              <h3>NEC2685106</h3>
+              <p>Required Eureka! referral ID</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* NEC Notice */}
+      <section className="landing__section landing__section--dark" id="nec-notice">
+        <div className="container">
+          <div className="nec-notice">
+            <div className="nec-notice__content">
+              {/* <div style={{ backgroundColor: '#ffffff', padding: '16px 24px', borderRadius: '16px', display: 'inline-block', marginBottom: '20px' }}>
+                <EurekaHeroBrand />
+              </div> */}
+              <h2 className="nec-notice__title">Official Competition Referral</h2>
+              <p className="nec-notice__text">
+                All teams must complete their official Eureka! registration using
+                <strong> NEC2685106 </strong>
+                as the referral ID. Teams that do not use this NEC ID will not be considered
+                eligible through RISExEureka!.
+              </p>
+            </div>
+            <div className="nec-notice__id-box">
+              <span className="nec-notice__label">Required NEC Referral ID</span>
+              <span className="nec-notice__value">{NEC_ID}</span>
+              <Button
+                variant="secondary"
+                onClick={copyNecId}
+                icon={copied ? <Check size={16} /> : <Copy size={16} />}
+              >
+                {copied ? 'Copied!' : 'Copy NEC ID'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Timeline */}
+      <section className="landing__section">
+        <div className="container">
+          <div className="section__header">
+            <h2 className="section__title">Timeline</h2>
+          </div>
+          <div className="timeline">
+            <div className="timeline__item">
+              <div className="timeline__marker timeline__marker--active" />
+              <div className="timeline__content">
+                <span className="timeline__date">20 AUG</span>
+                <h3 className="timeline__label">Registration Deadline</h3>
+                <p className="timeline__desc">Complete your application and Eureka! verification</p>
+              </div>
+            </div>
+            <div className="timeline__item">
+              <div className="timeline__marker" />
+              <div className="timeline__content">
+                <span className="timeline__date">TBA</span>
+                <h3 className="timeline__label">Pitching Event</h3>
+                <p className="timeline__desc">Date configured by organizers</p>
+              </div>
+            </div>
+            <div className="timeline__item">
+              <div className="timeline__marker" />
+              <div className="timeline__content">
+                <span className="timeline__date">TBA</span>
+                <h3 className="timeline__label">Results</h3>
+                <p className="timeline__desc">After jury evaluation</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="landing__section landing__section--soft" id="faq">
+        <div className="container">
+          <div className="section__header">
+            <h2 className="section__title">Frequently Asked Questions</h2>
+          </div>
+          <div className="faq__wrapper">
+            <Accordion items={faqItems} />
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="landing__section landing__section--cta">
+        <div className="container">
+          <div className="final-cta">
+            <h2 className="final-cta__title">Have an idea worth building?</h2>
+            <p className="final-cta__subtitle">Take the stage.</p>
+            <ButtonWithIcon
+              onClick={() => navigate('/signup')}
+              text="Register for RISExEureka!"
+            />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

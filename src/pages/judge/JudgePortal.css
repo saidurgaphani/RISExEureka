@@ -1,0 +1,356 @@
+/* Jury Scoring Portal Styles */
+
+.judge-portal-page {
+  padding: var(--spacing-xxl) 0 var(--spacing-section);
+  min-height: calc(100vh - var(--nav-height));
+  background-color: var(--color-surface-soft);
+}
+
+.judge-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: var(--spacing-base);
+  color: var(--color-steel);
+}
+
+.judge-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-xxl);
+  gap: var(--spacing-xl);
+}
+
+@media (max-width: 768px) {
+  .judge-header {
+    flex-direction: column;
+  }
+}
+
+.judge-badge {
+  font-size: var(--font-size-caption-bold);
+  color: var(--color-attention);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: inline-block;
+  margin-bottom: var(--spacing-xxs);
+}
+
+.judge-title {
+  font-size: var(--font-size-heading-lg);
+  font-weight: var(--font-weight-heading-lg);
+  color: var(--color-ink-deep);
+}
+
+.judge-subtitle {
+  font-size: var(--font-size-subtitle-md);
+  color: var(--color-steel);
+  margin-top: var(--spacing-xxs);
+}
+
+.judge-live-timer-box {
+  background-color: var(--color-ink-deep);
+  color: var(--color-canvas);
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-radius: var(--rounded-xxl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.timer-label {
+  font-size: var(--font-size-caption);
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+}
+
+.timer-val {
+  font-size: var(--font-size-body-md-bold);
+  font-weight: bold;
+}
+
+/* Layout Grid */
+.judge-layout-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 2fr;
+  gap: var(--spacing-xxl);
+}
+
+@media (max-width: 992px) {
+  .judge-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Queue Column */
+.judge-queue-card {
+  background-color: var(--color-canvas);
+}
+
+.judge-queue-title {
+  font-size: var(--font-size-subtitle-lg);
+  font-weight: var(--font-weight-subtitle-lg);
+  color: var(--color-ink-deep);
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-xs);
+  border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.judge-teams-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.judge-team-card {
+  background-color: var(--color-surface-soft);
+  border: 1px solid var(--color-hairline-soft);
+  border-radius: var(--rounded-xl);
+  padding: var(--spacing-md) var(--spacing-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.judge-team-card:hover {
+  border-color: var(--color-primary);
+}
+
+.judge-team-card--selected {
+  background-color: var(--color-canvas);
+  border: 2px solid var(--color-primary);
+  box-shadow: var(--shadow-panel);
+}
+
+.judge-team-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.judge-team-reg {
+  font-family: monospace;
+  font-size: var(--font-size-caption-bold);
+  color: var(--color-primary);
+}
+
+.judge-team-name {
+  font-size: var(--font-size-body-md-bold);
+  color: var(--color-ink);
+  margin-bottom: 2px;
+}
+
+.judge-team-meta {
+  font-size: var(--font-size-caption);
+  color: var(--color-steel);
+}
+
+/* Eval Column */
+.judge-eval-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+/* Pitch Summary Card */
+.judge-profile-card {
+  background-color: var(--color-canvas);
+}
+
+.judge-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.profile-reg-code {
+  font-family: monospace;
+  font-size: var(--font-size-caption);
+  color: var(--color-primary);
+  display: block;
+}
+
+.profile-team-title {
+  font-size: var(--font-size-heading-sm);
+  color: var(--color-ink-deep);
+}
+
+.pitch-deck-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  background-color: var(--color-ink-deep);
+  color: var(--color-canvas);
+  padding: 8px 16px;
+  border-radius: var(--rounded-full);
+  font-size: var(--font-size-body-sm-bold);
+  text-decoration: none;
+}
+
+.judge-profile-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.profile-brief-block {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-charcoal);
+  line-height: 1.5;
+}
+
+.profile-brief-block strong {
+  color: var(--color-ink);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* Rubric Card */
+.judge-rubric-card {
+  background-color: var(--color-canvas);
+}
+
+.rubric-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.rubric-section-title {
+  font-size: var(--font-size-subtitle-lg);
+  font-weight: var(--font-weight-subtitle-lg);
+  color: var(--color-ink-deep);
+}
+
+.total-score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  background-color: rgba(245, 166, 35, 0.15);
+  color: var(--color-ink-deep);
+  padding: 6px 14px;
+  border-radius: var(--rounded-full);
+  font-size: var(--font-size-body-sm);
+}
+
+.total-score-badge strong {
+  font-size: var(--font-size-subtitle-md);
+  color: var(--color-primary);
+}
+
+.rubric-criteria-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.criteria-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 1px dashed var(--color-hairline-soft);
+}
+
+.criteria-item:last-child {
+  border-bottom: none;
+}
+
+.criteria-label {
+  font-size: var(--font-size-body-md-bold);
+  color: var(--color-ink);
+}
+
+.criteria-desc {
+  font-size: var(--font-size-caption);
+  color: var(--color-steel);
+}
+
+.criteria-score-selector {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+@media (max-width: 600px) {
+  .criteria-score-selector {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.score-number-pills {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.score-pill {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-soft);
+  color: var(--color-charcoal);
+  font-size: var(--font-size-caption-bold);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.score-pill:hover {
+  background-color: var(--color-hairline-soft);
+}
+
+.score-pill--active {
+  background-color: var(--color-primary);
+  color: var(--color-canvas);
+  border-color: var(--color-primary);
+}
+
+.current-crit-score {
+  font-size: var(--font-size-body-sm-bold);
+  color: var(--color-primary);
+  font-family: monospace;
+}
+
+/* Feedback Card */
+.judge-feedback-card {
+  background-color: var(--color-canvas);
+}
+
+.feedback-inputs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-lg);
+}
+
+.judge-success-alert {
+  background-color: rgba(30, 168, 62, 0.1);
+  border: 1px solid rgba(30, 168, 62, 0.3);
+  color: var(--color-success);
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-radius: var(--rounded-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-weight: bold;
+}
+
+.judge-submit-row {
+  display: flex;
+  justify-content: flex-end;
+}

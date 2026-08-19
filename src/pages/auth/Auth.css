@@ -1,0 +1,108 @@
+/* Auth pages shared styles */
+
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--nav-height));
+  padding: var(--spacing-xxl);
+  background-color: var(--color-surface-soft);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--color-canvas);
+  border-radius: var(--rounded-xxl);
+  padding: var(--spacing-xxxl);
+  box-shadow: var(--shadow-panel);
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: var(--spacing-xl);
+  }
+  .auth-page {
+    padding: var(--spacing-base);
+    align-items: flex-start;
+    padding-top: var(--spacing-xxxl);
+  }
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: var(--spacing-xxl);
+}
+
+.auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: var(--spacing-lg);
+}
+
+.auth-logo__text {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-ink-deep);
+}
+
+.auth-logo__accent {
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--color-primary);
+}
+
+.auth-title {
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-heading-sm);
+  color: var(--color-ink-deep);
+  margin-bottom: var(--spacing-xs);
+}
+
+.auth-subtitle {
+  font-size: var(--font-size-body-md);
+  color: var(--color-steel);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.auth-error {
+  background-color: rgba(240, 40, 74, 0.08);
+  color: var(--color-critical-strong);
+  font-size: var(--font-size-body-sm);
+  padding: var(--spacing-md) var(--spacing-base);
+  border-radius: var(--rounded-lg);
+  border: 1px solid rgba(240, 40, 74, 0.2);
+}
+
+.auth-footer {
+  margin-top: var(--spacing-xl);
+  text-align: center;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+}
+
+.auth-link {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-body-sm-bold);
+  text-decoration: none;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}

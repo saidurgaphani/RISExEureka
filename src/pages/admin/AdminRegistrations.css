@@ -1,0 +1,92 @@
+/* Admin Registrations Styles */
+
+.admin-registrations-page {
+  padding: var(--spacing-xxl) 0 var(--spacing-section);
+  min-height: calc(100vh - var(--nav-height));
+  background-color: var(--color-surface-soft);
+}
+
+.filters-card {
+  background-color: var(--color-canvas);
+  margin-bottom: var(--spacing-xl);
+  padding: var(--spacing-lg);
+}
+
+.filters-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.filters-selects {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-md);
+}
+
+@media (max-width: 768px) {
+  .filters-selects {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Batch Bar */
+.batch-actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px dashed var(--color-hairline);
+}
+
+.batch-actions-count {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-ink);
+}
+
+.batch-buttons {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+/* Table Custom Styles */
+.registrations-table-container {
+  background-color: var(--color-canvas);
+  border-radius: var(--rounded-xl);
+  box-shadow: var(--shadow-panel);
+}
+
+.table-reg-id {
+  font-family: monospace;
+  font-weight: bold;
+  color: var(--color-primary);
+  font-size: var(--font-size-body-sm);
+}
+
+.table-team-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.table-team-name {
+  font-weight: var(--font-weight-body-md-bold);
+  color: var(--color-ink);
+}
+
+.table-team-sub {
+  font-size: var(--font-size-caption);
+  color: var(--color-steel);
+}
+
+.table-leader-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.table-leader-email {
+  font-size: var(--font-size-caption);
+  color: var(--color-steel);
+}

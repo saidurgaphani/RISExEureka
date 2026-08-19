@@ -1,0 +1,38 @@
+/* Badge styles — DESIGN.md badge variants */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-caption-bold);
+  font-weight: var(--font-weight-caption-bold);
+  line-height: var(--line-height-caption-bold);
+  border-radius: var(--rounded-full);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.badge--success {
+  background-color: var(--color-success);
+  color: var(--color-canvas);
+}
+
+.badge--attention {
+  background-color: var(--color-attention);
+  color: var(--color-canvas);
+}
+
+.badge--warning,
+.badge--promo-yellow {
+  background-color: var(--color-warning);
+  color: var(--color-ink-deep);
+}
+
+.badge--critical {
+  background-color: var(--color-critical);
+  color: var(--color-canvas);
+}
+
+.badge--neutral {
+  background-color: var(--color-surface-soft);
+  color: var(--color-slate);
+}
