@@ -29,6 +29,7 @@ const contentVariants: Variants = {
 export const Registration: React.FC = () => {
   const navigate = useNavigate();
   const reg = useRegistration();
+  const [isNavigating, setIsNavigating] = React.useState(false);
 
   // Scroll to top when step changes
   useEffect(() => {
@@ -50,6 +51,43 @@ export const Registration: React.FC = () => {
       }, 50);
     }
   }, [reg.errors]);
+
+  const handleContinue = async () => {
+    if (isNavigating) return;
+
+    if (!reg.validateCurrentStep()) {
+      return;
+    }
+
+    setIsNavigating(true);
+    try {
+      await Promise.all([
+        reg.nextStep(),
+        new Promise((resolve) => setTimeout(resolve, 380)),
+      ]);
+    } finally {
+      setIsNavigating(false);
+    }
+  };
+
+  const handleReview = async () => {
+    if (isNavigating) return;
+
+    if (!reg.validateCurrentStep()) {
+      return;
+    }
+
+    setIsNavigating(true);
+    try {
+      await Promise.all([
+        reg.saveDraft(),
+        new Promise((resolve) => setTimeout(resolve, 380)),
+      ]);
+      navigate('/register/review', { state: { formData: reg.formData } });
+    } finally {
+      setIsNavigating(false);
+    }
+  };
 
   if (reg.loading) {
     return (
@@ -91,7 +129,7 @@ export const Registration: React.FC = () => {
   };
 
   return (
-    <div className="registration">
+    <div className={`registration ${isNavigating ? 'registration--navigating' : ''}`}>
       <div className="reg-container">
         {/* Header */}
         <div className="reg-header">
@@ -131,27 +169,30 @@ export const Registration: React.FC = () => {
           </div>
 
           {/* Navigation */}
-          <div className="reg-nav">
+          <div className="reg-nav" style={{ pointerEvents: isNavigating ? 'none' : 'auto' }}>
             {/* Top: Primary Action (Continue / Review Application) */}
             <motion.div
               className="reg-nav__top"
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
+              whileHover={isNavigating ? undefined : { scale: 1.01 }}
+              whileTap={isNavigating ? undefined : { scale: 0.99 }}
             >
               {reg.currentStep < 5 ? (
-                <Button variant="primary" fullWidth onClick={reg.nextStep}>
+                <Button
+                  variant="primary"
+                  fullWidth
+                  onClick={handleContinue}
+                  loading={isNavigating}
+                  disabled={isNavigating}
+                >
                   Continue
                 </Button>
               ) : (
                 <Button
                   variant="primary"
                   fullWidth
-                  onClick={async () => {
-                    if (reg.validateCurrentStep()) {
-                      await reg.saveDraft();
-                      navigate('/register/review', { state: { formData: reg.formData } });
-                    }
-                  }}
+                  onClick={handleReview}
+                  loading={isNavigating}
+                  disabled={isNavigating}
                 >
                   Review Application
                 </Button>
@@ -162,8 +203,15 @@ export const Registration: React.FC = () => {
             <div className="reg-nav__bottom">
               <div className="reg-nav__bottom-left">
                 {reg.currentStep > 1 ? (
-                  <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                    <Button variant="ghost" onClick={reg.prevStep}>
+                  <motion.div
+                    whileHover={isNavigating ? undefined : { scale: 1.03 }}
+                    whileTap={isNavigating ? undefined : { scale: 0.97 }}
+                  >
+                    <Button
+                      variant="ghost"
+                      onClick={reg.prevStep}
+                      disabled={isNavigating}
+                    >
                       Previous
                     </Button>
                   </motion.div>
@@ -172,8 +220,15 @@ export const Registration: React.FC = () => {
                 )}
               </div>
               <div className="reg-nav__bottom-right">
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                  <Button variant="ghost" onClick={() => reg.saveDraft()}>
+                <motion.div
+                  whileHover={isNavigating ? undefined : { scale: 1.03 }}
+                  whileTap={isNavigating ? undefined : { scale: 0.97 }}
+                >
+                  <Button
+                    variant="ghost"
+                    onClick={() => reg.saveDraft()}
+                    disabled={isNavigating}
+                  >
                     Save Draft
                   </Button>
                 </motion.div>
