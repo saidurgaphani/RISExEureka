@@ -231,26 +231,34 @@ export function useRegistration() {
   const [applicationStatus, setApplicationStatus] = useState<string>('draft');
 
   const [effectiveUserId, setEffectiveUserId] = useState<string | null>(appUser?.id || null);
-  const currentUserId = effectiveUserId;
 
-  // Resolve Supabase user UUID from appUser or by looking up email in users table
+  // Unified Registration Initialization: user, event, and team draft
   useEffect(() => {
-    if (appUser?.id) {
-      setEffectiveUserId(appUser.id);
+    if (!user) {
+      setLoading(false);
       return;
     }
-    if (user?.email) {
-      const cleanEmail = user.email.trim().toLowerCase();
-      supabase
-        .from('users')
-        .select('id')
-        .eq('email', cleanEmail)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (data?.id) {
-            setEffectiveUserId(data.id);
+
+    let isMounted = true;
+
+    const initialize = async () => {
+      setLoading(true);
+
+      try {
+        // 1. Resolve effective user ID
+        let uid = appUser?.id;
+        if (!uid && user.email) {
+          const cleanEmail = user.email.trim().toLowerCase();
+          const { data: existingUser } = await supabase
+            .from('users')
+            .select('id, full_name')
+            .eq('email', cleanEmail)
+            .maybeSingle();
+
+          if (existingUser?.id) {
+            uid = existingUser.id;
           } else {
-            supabase
+            const { data: newUser } = await supabase
               .from('users')
               .insert({
                 email: cleanEmail,
@@ -258,208 +266,194 @@ export function useRegistration() {
                 role: 'participant',
               })
               .select('id')
-              .single()
-              .then(({ data: created }) => {
-                if (created?.id) setEffectiveUserId(created.id);
-              });
+              .single();
+            if (newUser?.id) uid = newUser.id;
           }
-        });
-    }
-  }, [user, appUser]);
-
-  // Fetch event and check deadline
-  useEffect(() => {
-    const fetchEvent = async () => {
-      const { data } = await supabase
-        .from('events')
-        .select('*')
-        .eq('is_active', true)
-        .single();
-
-      if (data) {
-        setEventId(data.id);
-        const deadline = new Date(data.registration_deadline);
-        setIsDeadlinePassed(new Date() > deadline);
-      }
-    };
-    fetchEvent();
-  }, []);
-
-  // Set default team leader email and name from logged in user
-  useEffect(() => {
-    if (!user) return;
-    setFormData(prev => ({
-      ...prev,
-      teamLeader: {
-        ...prev.teamLeader,
-        email: user.email || prev.teamLeader.email || '',
-        fullName: prev.teamLeader.fullName || user.displayName || appUser?.full_name || '',
-      },
-    }));
-  }, [user, appUser]);
-
-  // Load existing draft
-  useEffect(() => {
-    if (!currentUserId || !eventId) return;
-
-    const loadDraft = async () => {
-      setLoading(true);
-
-      const { data: team } = await supabase
-        .from('teams')
-        .select('*')
-        .eq('leader_user_id', currentUserId)
-        .eq('event_id', eventId)
-        .maybeSingle();
-
-      if (team) {
-        setTeamId(team.id);
-        setRegistrationId(team.registration_id);
-        setApplicationStatus(team.application_status);
-        if (team.application_status !== 'draft') {
-          setIsSubmitted(true);
         }
 
-        // Load team details
+        if (!uid || !isMounted) {
+          if (isMounted) setLoading(false);
+          return;
+        }
+
+        setEffectiveUserId(uid);
+
+        // Pre-fill leader basic details from logged-in account
         setFormData(prev => ({
           ...prev,
-          teamDetails: {
-            teamName: team.team_name || '',
-            teamSize: team.team_size || 1,
-            participantType: (team.participant_type as ParticipantType) || '',
-            participantTypeOther: team.participant_type_other || '',
-            startupStage: (team.startup_stage as StartupStage) || '',
-            startupDomain: (team.startup_domain as StartupDomain) || '',
-            startupDomainOther: team.startup_domain_other || '',
+          teamLeader: {
+            ...prev.teamLeader,
+            email: user.email || prev.teamLeader.email || '',
+            fullName: prev.teamLeader.fullName || user.displayName || appUser?.full_name || '',
           },
         }));
 
-        // Load team leader
-        const { data: leader } = await supabase
-          .from('team_members')
+        // 2. Fetch active event
+        const { data: eventData } = await supabase
+          .from('events')
           .select('*')
-          .eq('team_id', team.id)
-          .eq('is_leader', true)
-          .single();
-
-        if (leader) {
-          setFormData(prev => ({
-            ...prev,
-            teamLeader: {
-              fullName: leader.full_name || user?.displayName || appUser?.full_name || '',
-              email: user?.email || leader.email || '',
-              phone: leader.phone || '',
-              college: leader.college || '',
-              isStudent: leader.is_student,
-              yearOfStudy: leader.year_of_study || '',
-              city: leader.city || '',
-              linkedin: leader.linkedin || '',
-            },
-          }));
-        } else {
-          setFormData(prev => ({
-            ...prev,
-            teamLeader: {
-              ...prev.teamLeader,
-              email: user?.email || '',
-              fullName: prev.teamLeader.fullName || user?.displayName || appUser?.full_name || '',
-            },
-          }));
-        }
-
-        // Load team members
-        const { data: members } = await supabase
-          .from('team_members')
-          .select('*')
-          .eq('team_id', team.id)
-          .eq('is_leader', false)
-          .order('member_number');
-
-        if (members) {
-          setFormData(prev => ({
-            ...prev,
-            teamMembers: members.map(m => ({
-              fullName: m.full_name || '',
-              email: m.email || '',
-              phone: m.phone || '',
-            })),
-          }));
-        }
-
-        // Load startup profile
-        const { data: profile } = await supabase
-          .from('startup_profiles')
-          .select('*')
-          .eq('team_id', team.id)
+          .eq('is_active', true)
           .maybeSingle();
 
-        if (profile) {
-          setFormData(prev => ({
-            ...prev,
-            startupInfo: {
-              problemStatement: profile.problem_statement || '',
-              solution: profile.solution || '',
-              targetCustomers: profile.target_customers || '',
-              uspInnovation: profile.usp_innovation || '',
-              currentTraction: profile.current_traction || '',
-              businessModel: profile.business_model || '',
-              pitchDeckUrl: profile.pitch_deck_url || '',
-              websiteUrl: profile.website_url || '',
-              linkedinUrl: profile.linkedin_url || '',
-              instagramUrl: profile.instagram_url || '',
-              demoUrl: profile.demo_url || '',
-            },
-          }));
+        if (eventData && isMounted) {
+          setEventId(eventData.id);
+          const deadline = new Date(eventData.registration_deadline);
+          setIsDeadlinePassed(new Date() > deadline);
         }
 
-        // Load eureka verification
-        const { data: eureka } = await supabase
-          .from('eureka_verifications')
+        // 3. Fetch user's team
+        const { data: team } = await supabase
+          .from('teams')
           .select('*')
-          .eq('team_id', team.id)
+          .eq('leader_user_id', uid)
           .maybeSingle();
 
-        if (eureka) {
+        if (team && isMounted) {
+          setTeamId(team.id);
+          setRegistrationId(team.registration_id);
+          setApplicationStatus(team.application_status);
+          if (team.application_status !== 'draft') {
+            setIsSubmitted(true);
+          }
+
+          // Load team details
           setFormData(prev => ({
             ...prev,
-            eureka: {
-              ...prev.eureka,
-              registrationStatus: eureka.registration_status as EurekaRegistrationStatus || '',
-              eurekaTeamId: eureka.eureka_team_id || '',
-              necConfirmed: eureka.nec_confirmed || false,
-              proofUrl: eureka.proof_url || eureka.proof_file_path || '',
-              proofFile: null,
+            teamDetails: {
+              teamName: team.team_name || '',
+              teamSize: team.team_size || 1,
+              participantType: (team.participant_type as ParticipantType) || '',
+              participantTypeOther: team.participant_type_other || '',
+              startupStage: (team.startup_stage as StartupStage) || '',
+              startupDomain: (team.startup_domain as StartupDomain) || '',
+              startupDomainOther: team.startup_domain_other || '',
             },
           }));
-        }
 
-        // Load declarations
-        const { data: decl } = await supabase
-          .from('declarations')
-          .select('*')
-          .eq('team_id', team.id)
-          .maybeSingle();
+          // Load team leader
+          const { data: leader } = await supabase
+            .from('team_members')
+            .select('*')
+            .eq('team_id', team.id)
+            .eq('is_leader', true)
+            .maybeSingle();
 
-        if (decl) {
-          setFormData(prev => ({
-            ...prev,
-            eureka: {
-              ...prev.eureka,
-              declarations: {
-                infoAccurate: decl.info_accurate,
-                eurekaRegistrationConfirmed: decl.eureka_registration_confirmed,
-                necRequirementUnderstood: decl.nec_requirement_understood,
+          if (leader && isMounted) {
+            setFormData(prev => ({
+              ...prev,
+              teamLeader: {
+                fullName: leader.full_name || user?.displayName || appUser?.full_name || '',
+                email: user?.email || leader.email || '',
+                phone: leader.phone || '',
+                college: leader.college || '',
+                isStudent: leader.is_student,
+                yearOfStudy: leader.year_of_study || '',
+                city: leader.city || '',
+                linkedin: leader.linkedin || '',
               },
-            },
-          }));
-        }
-      }
+            }));
+          }
 
-      setLoading(false);
+          // Load team members
+          const { data: members } = await supabase
+            .from('team_members')
+            .select('*')
+            .eq('team_id', team.id)
+            .eq('is_leader', false)
+            .order('member_number');
+
+          if (members && isMounted) {
+            setFormData(prev => ({
+              ...prev,
+              teamMembers: members.map(m => ({
+                fullName: m.full_name || '',
+                email: m.email || '',
+                phone: m.phone || '',
+              })),
+            }));
+          }
+
+          // Load startup profile
+          const { data: profile } = await supabase
+            .from('startup_profiles')
+            .select('*')
+            .eq('team_id', team.id)
+            .maybeSingle();
+
+          if (profile && isMounted) {
+            setFormData(prev => ({
+              ...prev,
+              startupInfo: {
+                problemStatement: profile.problem_statement || '',
+                solution: profile.solution || '',
+                targetCustomers: profile.target_customers || '',
+                uspInnovation: profile.usp_innovation || '',
+                currentTraction: profile.current_traction || '',
+                businessModel: profile.business_model || '',
+                pitchDeckUrl: profile.pitch_deck_url || '',
+                websiteUrl: profile.website_url || '',
+                linkedinUrl: profile.linkedin_url || '',
+                instagramUrl: profile.instagram_url || '',
+                demoUrl: profile.demo_url || '',
+              },
+            }));
+          }
+
+          // Load eureka verification
+          const { data: eureka } = await supabase
+            .from('eureka_verifications')
+            .select('*')
+            .eq('team_id', team.id)
+            .maybeSingle();
+
+          if (eureka && isMounted) {
+            setFormData(prev => ({
+              ...prev,
+              eureka: {
+                ...prev.eureka,
+                registrationStatus: eureka.registration_status as EurekaRegistrationStatus || '',
+                eurekaTeamId: eureka.eureka_team_id || '',
+                necConfirmed: eureka.nec_confirmed || false,
+                proofUrl: eureka.proof_url || eureka.proof_file_path || '',
+                proofFile: null,
+              },
+            }));
+          }
+
+          // Load declarations
+          const { data: decl } = await supabase
+            .from('declarations')
+            .select('*')
+            .eq('team_id', team.id)
+            .maybeSingle();
+
+          if (decl && isMounted) {
+            setFormData(prev => ({
+              ...prev,
+              eureka: {
+                ...prev.eureka,
+                declarations: {
+                  infoAccurate: decl.info_accurate,
+                  eurekaRegistrationConfirmed: decl.eureka_registration_confirmed,
+                  necRequirementUnderstood: decl.nec_requirement_understood,
+                },
+              },
+            }));
+          }
+        }
+      } catch (err) {
+        console.error('Error loading registration:', err);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
     };
 
-    loadDraft();
-  }, [user, eventId]);
+    initialize();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user, appUser]);
 
   const formDataRef = useRef<RegistrationFormData>(formData);
 

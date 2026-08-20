@@ -2,10 +2,11 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { AppLayout } from './components/layout/AppLayout';
 import {
-  AuthenticatedRoute,
   AdminRoute,
   JudgeRoute,
   PublicOnlyRoute,
+  ParticipantRoute,
+  RegistrationRoute,
 } from './components/ProtectedRoute';
 import { ScrollToTop } from './components/layout/ScrollToTop';
 
@@ -51,39 +52,39 @@ export function App() {
             <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
             <Route path="/signup" element={<PublicOnlyRoute><SignUp /></PublicOnlyRoute>} />
 
-            {/* Registration Wizard (any authenticated user) */}
+            {/* Registration Wizard (unsubmitted participants only) */}
             <Route
               path="/register"
               element={
-                <AuthenticatedRoute>
+                <RegistrationRoute>
                   <Registration />
-                </AuthenticatedRoute>
+                </RegistrationRoute>
               }
             />
             <Route
               path="/register/review"
               element={
-                <AuthenticatedRoute>
+                <RegistrationRoute>
                   <Review />
-                </AuthenticatedRoute>
+                </RegistrationRoute>
               }
             />
             <Route
               path="/register/success"
               element={
-                <AuthenticatedRoute>
+                <ParticipantRoute>
                   <Success />
-                </AuthenticatedRoute>
+                </ParticipantRoute>
               }
             />
 
-            {/* Participant Dashboard (any authenticated user) */}
+            {/* Participant Dashboard */}
             <Route
               path="/dashboard"
               element={
-                <AuthenticatedRoute>
+                <ParticipantRoute>
                   <Dashboard />
-                </AuthenticatedRoute>
+                </ParticipantRoute>
               }
             />
 
