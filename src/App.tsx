@@ -31,7 +31,6 @@ import { AdminSettings } from './pages/admin/AdminSettings';
 
 import { JudgePortal } from './pages/judge/JudgePortal';
 import { NotFound } from './pages/NotFound';
-import { Unauthorized } from './pages/Unauthorized';
 import { SmoothScroll } from './components/layout/SmoothScroll';
 
 export function App() {
@@ -99,7 +98,6 @@ export function App() {
             />
 
             {/* Error pages */}
-            <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/404" element={<NotFound />} />
           </Route>
 

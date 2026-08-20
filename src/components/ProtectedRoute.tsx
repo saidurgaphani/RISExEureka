@@ -49,8 +49,8 @@ export const AuthenticatedRoute: React.FC<RouteGuardProps> = ({ children }) => {
 
 // ---------------------------------------------------------------------------
 // AdminRoute — requires authenticated user with role === 'admin'
-// Unauthenticated → /unauthorized
-// Wrong role      → /unauthorized
+// Unauthenticated → /404
+// Wrong role      → /404
 // ---------------------------------------------------------------------------
 export const AdminRoute: React.FC<RouteGuardProps> = ({ children }) => {
   const { user, appUser, loading } = useAuth();
@@ -60,7 +60,7 @@ export const AdminRoute: React.FC<RouteGuardProps> = ({ children }) => {
   }
 
   if (!user || appUser?.role !== 'admin') {
-    return <Navigate to="/unauthorized" replace />;
+    return <Navigate to="/404" replace />;
   }
 
   return <>{children}</>;
@@ -68,8 +68,8 @@ export const AdminRoute: React.FC<RouteGuardProps> = ({ children }) => {
 
 // ---------------------------------------------------------------------------
 // JudgeRoute — requires authenticated user with role === 'judge'
-// Unauthenticated → /unauthorized
-// Wrong role      → /unauthorized
+// Unauthenticated → /404
+// Wrong role      → /404
 // ---------------------------------------------------------------------------
 export const JudgeRoute: React.FC<RouteGuardProps> = ({ children }) => {
   const { user, appUser, loading } = useAuth();
@@ -79,7 +79,7 @@ export const JudgeRoute: React.FC<RouteGuardProps> = ({ children }) => {
   }
 
   if (!user || appUser?.role !== 'judge') {
-    return <Navigate to="/unauthorized" replace />;
+    return <Navigate to="/404" replace />;
   }
 
   return <>{children}</>;

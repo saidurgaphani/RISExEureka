@@ -11,7 +11,7 @@ export const AuthLoadingSkeleton: React.FC = () => {
     <div className="auth-loading-skeleton">
       <div className="auth-loading-skeleton__inner">
         <div className="auth-loading-skeleton__spinner" />
-        <span className="auth-loading-skeleton__text">Verifying access…</span>
+        <span className="auth-loading-skeleton__text">Loading...</span>
       </div>
     </div>
   );

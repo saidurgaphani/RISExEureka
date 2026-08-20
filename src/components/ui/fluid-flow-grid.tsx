@@ -133,19 +133,19 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
                         }
                     }
 
-                    const lineLen = isNear ? 16 + force * 4 : 12;
+                    const lineLen = isNear ? 18 + force * 5 : 13;
                     const x2 = x + Math.cos(angle) * lineLen;
                     const y2 = y + Math.sin(angle) * lineLen;
 
-                    // Base color: light grey; Near cursor: matte black / charcoal
+                    // Base color: refined charcoal; Near cursor: interactive focus
                     if (isNear && force > 0.02) {
-                        const alpha = (0.3 + force * 0.45);
+                        const alpha = (0.42 + force * 0.45);
                         ctx.strokeStyle = `rgba(10, 19, 23, ${alpha})`;
-                        ctx.lineWidth = 1.3;
+                        ctx.lineWidth = 1.5;
                     } else {
-                        const waveAlpha = 0.07 + Math.sin(x * 0.006 + y * 0.006 + time) * 0.03;
+                        const waveAlpha = 0.14 + Math.sin(x * 0.006 + y * 0.006 + time) * 0.05;
                         ctx.strokeStyle = `rgba(10, 19, 23, ${waveAlpha})`;
-                        ctx.lineWidth = 1.0;
+                        ctx.lineWidth = 1.15;
                     }
 
                     ctx.beginPath();
