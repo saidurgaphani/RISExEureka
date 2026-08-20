@@ -47,19 +47,50 @@ export const AdminDashboard: React.FC = () => {
   const shortlistedTeams = teams.filter(t => ['shortlisted', 'pitch_completed', 'finalist', 'winner'].includes(t.application_status)).length;
   const ineligibleTeams = teams.filter(t => t.application_status === 'ineligible').length;
 
-  // Domain breakdown
-  const domainCounts = teams.reduce((acc, t) => {
-    const d = t.startup_domain || 'other';
-    acc[d] = (acc[d] || 0) + 1;
+  // Standard domains list per PRD & schema
+  const ALL_DOMAINS = [
+    'ai_ml',
+    'fintech',
+    'healthtech',
+    'edtech',
+    'agritech',
+    'sustainability',
+    'ecommerce',
+    'saas',
+    'social_impact',
+    'other',
+  ];
+
+  // Standard stages list per PRD & schema
+  const ALL_STAGES = [
+    'idea',
+    'prototype',
+    'mvp',
+    'early_revenue',
+    'growth',
+  ];
+
+  // Domain breakdown - ensure all standard domains are initialized to 0
+  const domainCounts = ALL_DOMAINS.reduce((acc, domain) => {
+    acc[domain] = 0;
     return acc;
   }, {} as Record<string, number>);
 
-  // Stage breakdown
-  const stageCounts = teams.reduce((acc, t) => {
-    const s = t.startup_stage || 'idea';
-    acc[s] = (acc[s] || 0) + 1;
+  teams.forEach((t) => {
+    const d = t.startup_domain || 'other';
+    domainCounts[d] = (domainCounts[d] || 0) + 1;
+  });
+
+  // Stage breakdown - ensure all standard stages are initialized to 0
+  const stageCounts = ALL_STAGES.reduce((acc, stage) => {
+    acc[stage] = 0;
     return acc;
   }, {} as Record<string, number>);
+
+  teams.forEach((t) => {
+    const s = t.startup_stage || 'idea';
+    stageCounts[s] = (stageCounts[s] || 0) + 1;
+  });
 
   return (
     <div className="admin-dashboard-page">

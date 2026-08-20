@@ -17,11 +17,21 @@ import type {
   Team, TeamMember, StartupProfile, EurekaVerification,
   PitchSlot, Announcement, Feedback
 } from '../../lib/database.types';
+import { AuthLoadingSkeleton } from '../../components/AuthLoadingSkeleton';
 import './Dashboard.css';
 
 export const Dashboard: React.FC = () => {
   const { user, appUser } = useAuth();
   const navigate = useNavigate();
+
+  // Role guard: redirect admin/judge to their dedicated portal
+  useEffect(() => {
+    if (appUser?.role === 'admin') {
+      navigate('/admin', { replace: true });
+    } else if (appUser?.role === 'judge') {
+      navigate('/judge', { replace: true });
+    }
+  }, [appUser, navigate]);
 
   const [loading, setLoading] = useState(true);
   const [team, setTeam] = useState<Team | null>(null);
@@ -165,13 +175,8 @@ export const Dashboard: React.FC = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="dashboard-loading">
-        <div className="data-table__spinner" style={{ width: '32px', height: '32px' }} />
-        <p>Loading your dashboard...</p>
-      </div>
-    );
+  if (loading || appUser?.role === 'admin' || appUser?.role === 'judge') {
+    return <AuthLoadingSkeleton />;
   }
 
   // If no team application started yet

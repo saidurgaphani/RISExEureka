@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { Clock } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { AuthLoadingSkeleton } from '../../components/AuthLoadingSkeleton';
 import { StepIndicator } from '../../components/ui/StepIndicator';
 import { Button } from '../../components/ui/Button';
 import { useRegistration } from '../../hooks/useRegistration';
@@ -28,8 +30,25 @@ const contentVariants: Variants = {
 
 export const Registration: React.FC = () => {
   const navigate = useNavigate();
+  const { appUser } = useAuth();
   const reg = useRegistration();
   const [isNavigating, setIsNavigating] = React.useState(false);
+
+  // Role guard: redirect admin / judge away from participant registration wizard
+  useEffect(() => {
+    if (appUser?.role === 'admin') {
+      navigate('/admin', { replace: true });
+    } else if (appUser?.role === 'judge') {
+      navigate('/judge', { replace: true });
+    }
+  }, [appUser, navigate]);
+
+  // Already submitted guard: if this user already submitted an application, go straight to dashboard
+  useEffect(() => {
+    if (!reg.loading && reg.isSubmitted) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [reg.loading, reg.isSubmitted, navigate]);
 
   // Scroll to top when step changes
   useEffect(() => {
@@ -89,16 +108,11 @@ export const Registration: React.FC = () => {
     }
   };
 
-  if (reg.loading) {
-    return (
-      <div className="reg-loading">
-        <div className="reg-loading__spinner" />
-        <p>Loading your application...</p>
-      </div>
-    );
+  if (reg.loading || reg.isSubmitted || appUser?.role === 'admin' || appUser?.role === 'judge') {
+    return <AuthLoadingSkeleton />;
   }
 
-  if (reg.isDeadlinePassed) {
+  if (reg.isDeadlinePassed && !reg.teamId) {
     return (
       <div className="reg-closed">
         <Clock size={48} />

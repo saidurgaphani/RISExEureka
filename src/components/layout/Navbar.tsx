@@ -7,11 +7,13 @@ import './Navbar.css';
 
 export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, signOut } = useAuth();
+  const { user, appUser, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const isAdminRoute = location.pathname.startsWith('/admin');
+  // Only show admin navigation when the user is actually an admin
+  const showAdminNav = isAdminRoute && appUser?.role === 'admin';
 
   const handleSignOut = async () => {
     await signOut();
@@ -29,14 +31,14 @@ export const Navbar: React.FC = () => {
 
         {/* Desktop nav */}
         <nav className="navbar__nav">
-          {!isAdminRoute && (
+          {!showAdminNav && (
             <>
               <Link to="/" className="navbar__link">Home</Link>
               <a href="/#how-it-works" className="navbar__link">How It Works</a>
               <a href="/#faq" className="navbar__link">FAQ</a>
             </>
           )}
-          {isAdminRoute && (
+          {showAdminNav && (
             <>
               <Link to="/admin" className="navbar__link">Dashboard</Link>
               <Link to="/admin/registrations" className="navbar__link">Registrations</Link>
@@ -49,7 +51,10 @@ export const Navbar: React.FC = () => {
         <div className="navbar__actions">
           {user ? (
             <div className="navbar__user-menu">
-              <Link to={isAdminRoute ? '/admin' : '/dashboard'} className="navbar__user-btn">
+              <Link
+                to={appUser?.role === 'admin' ? '/admin' : appUser?.role === 'judge' ? '/judge' : '/dashboard'}
+                className="navbar__user-btn"
+              >
                 <User size={18} />
                 <span className="navbar__user-name">{user.email?.split('@')[0]}</span>
               </Link>
@@ -79,7 +84,7 @@ export const Navbar: React.FC = () => {
       {mobileOpen && (
         <div className="navbar__mobile-drawer" onClick={() => setMobileOpen(false)}>
           <nav className="navbar__mobile-nav">
-            {!isAdminRoute ? (
+            {!showAdminNav ? (
               <>
                 <Link to="/" className="navbar__mobile-link">Home</Link>
                 <a href="/#how-it-works" className="navbar__mobile-link">How It Works</a>
@@ -96,7 +101,12 @@ export const Navbar: React.FC = () => {
             <hr className="navbar__mobile-divider" />
             {user ? (
               <>
-                <Link to={isAdminRoute ? '/admin' : '/dashboard'} className="navbar__mobile-link">Dashboard</Link>
+                <Link
+                  to={appUser?.role === 'admin' ? '/admin' : appUser?.role === 'judge' ? '/judge' : '/dashboard'}
+                  className="navbar__mobile-link"
+                >
+                  Dashboard
+                </Link>
                 <button onClick={handleSignOut} className="navbar__mobile-link navbar__mobile-link--danger">Sign out</button>
               </>
             ) : (

@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Copy, Check, LayoutDashboard, Printer, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { supabase } from '../../lib/supabase';
+import { AuthLoadingSkeleton } from '../../components/AuthLoadingSkeleton';
 import { Button } from '../../components/ui/Button';
 import './Success.css';
 
@@ -9,6 +12,7 @@ const REQUIRED_NEC_ID = 'NEC2685106';
 export const Success: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, appUser } = useAuth();
   const [copied, setCopied] = useState(false);
   const [copiedNec, setCopiedNec] = useState(false);
 
@@ -25,9 +29,79 @@ export const Success: React.FC = () => {
     submittedAt?: string;
   } | null;
 
-  const registrationId = state?.registrationId || 'RISE-EUR-0001';
-  const teamName = state?.teamName || 'Your Team';
-  const submittedAt = state?.submittedAt || new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const [dbTeam, setDbTeam] = useState<{
+    registrationId: string;
+    teamName: string;
+    submittedAt: string;
+    teamSize?: number;
+    teamLeaderName?: string;
+    teamLeaderEmail?: string;
+  } | null>(null);
+  const [loading, setLoading] = useState(!state);
+
+  // Role guard
+  useEffect(() => {
+    if (appUser?.role === 'admin') {
+      navigate('/admin', { replace: true });
+    } else if (appUser?.role === 'judge') {
+      navigate('/judge', { replace: true });
+    }
+  }, [appUser, navigate]);
+
+  // If state is not provided (e.g. direct URL visit or page refresh), load from DB
+  useEffect(() => {
+    if (!state) {
+      const fetchSubmittedTeam = async () => {
+        let uid = appUser?.id;
+        if (!uid && user?.email) {
+          const cleanEmail = user.email.trim().toLowerCase();
+          const { data: userData } = await supabase.from('users').select('id').eq('email', cleanEmail).maybeSingle();
+          if (userData?.id) uid = userData.id;
+        }
+
+        if (!uid) {
+          navigate('/dashboard', { replace: true });
+          return;
+        }
+
+        const { data: teamData } = await supabase
+          .from('teams')
+          .select('registration_id, team_name, submitted_at, application_status, team_size')
+          .eq('leader_user_id', uid)
+          .maybeSingle();
+
+        if (!teamData || teamData.application_status === 'draft') {
+          navigate('/dashboard', { replace: true });
+          return;
+        }
+
+        setDbTeam({
+          registrationId: teamData.registration_id || 'RISE-EUR-SUBMITTED',
+          teamName: teamData.team_name,
+          teamSize: teamData.team_size,
+          submittedAt: teamData.submitted_at
+            ? new Date(teamData.submitted_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+            : new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+          teamLeaderName: appUser?.full_name || user?.displayName || 'Team Leader',
+          teamLeaderEmail: user?.email || '',
+        });
+        setLoading(false);
+      };
+
+      fetchSubmittedTeam();
+    }
+  }, [state, user, appUser, navigate]);
+
+  if (loading && !state) {
+    return <AuthLoadingSkeleton />;
+  }
+
+  const registrationId = state?.registrationId || dbTeam?.registrationId || 'RISE-EUR-CONFIRMED';
+  const teamName = state?.teamName || dbTeam?.teamName || 'Your Team';
+  const submittedAt = state?.submittedAt || dbTeam?.submittedAt || new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const teamLeaderName = state?.teamLeaderName || dbTeam?.teamLeaderName;
+  const teamLeaderEmail = state?.teamLeaderEmail || dbTeam?.teamLeaderEmail;
+  const teamSize = state?.teamSize || dbTeam?.teamSize;
 
   const copyRegId = async () => {
     await navigator.clipboard.writeText(registrationId);
@@ -89,22 +163,22 @@ export const Success: React.FC = () => {
                 <span className="receipt-meta-label">Team Name</span>
                 <span className="receipt-meta-val">{teamName}</span>
               </div>
-              {state?.teamLeaderName && (
+              {teamLeaderName && (
                 <div className="receipt-meta-item">
                   <span className="receipt-meta-label">Team Leader</span>
-                  <span className="receipt-meta-val">{state.teamLeaderName}</span>
+                  <span className="receipt-meta-val">{teamLeaderName}</span>
                 </div>
               )}
-              {state?.teamLeaderEmail && (
+              {teamLeaderEmail && (
                 <div className="receipt-meta-item">
                   <span className="receipt-meta-label">Contact Email</span>
-                  <span className="receipt-meta-val">{state.teamLeaderEmail}</span>
+                  <span className="receipt-meta-val">{teamLeaderEmail}</span>
                 </div>
               )}
-              {state?.teamSize && (
+              {teamSize && (
                 <div className="receipt-meta-item">
                   <span className="receipt-meta-label">Team Size</span>
-                  <span className="receipt-meta-val">{state.teamSize} Member{state.teamSize > 1 ? 's' : ''}</span>
+                  <span className="receipt-meta-val">{teamSize} Member{teamSize > 1 ? 's' : ''}</span>
                 </div>
               )}
               <div className="receipt-meta-item">

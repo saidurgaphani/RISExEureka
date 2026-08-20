@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Edit3, CheckCircle, ArrowLeft, Send, AlertCircle } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { AuthLoadingSkeleton } from '../../components/AuthLoadingSkeleton';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -10,9 +12,33 @@ import './Review.css';
 
 export const Review: React.FC = () => {
   const navigate = useNavigate();
+  const { appUser } = useAuth();
   const reg = useRegistration();
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Role guard
+  useEffect(() => {
+    if (appUser?.role === 'admin') {
+      navigate('/admin', { replace: true });
+    } else if (appUser?.role === 'judge') {
+      navigate('/judge', { replace: true });
+    }
+  }, [appUser, navigate]);
+
+  // Already submitted guard
+  useEffect(() => {
+    if (!reg.loading && reg.isSubmitted) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [reg.loading, reg.isSubmitted, navigate]);
+
+  // Incomplete form guard — redirect to /register if user hopped directly to /register/review
+  useEffect(() => {
+    if (!reg.loading && !reg.isSubmitted && !reg.formData.teamDetails.teamName) {
+      navigate('/register', { replace: true });
+    }
+  }, [reg.loading, reg.isSubmitted, reg.formData.teamDetails.teamName, navigate]);
 
   const formData = reg.formData;
 
@@ -51,6 +77,10 @@ export const Review: React.FC = () => {
       window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     }
   }, [submitError]);
+
+  if (reg.loading || reg.isSubmitted || !reg.formData.teamDetails.teamName || appUser?.role === 'admin' || appUser?.role === 'judge') {
+    return <AuthLoadingSkeleton />;
+  }
 
   return (
     <div className="review-page">

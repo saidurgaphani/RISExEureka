@@ -1,7 +1,12 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { AppLayout } from './components/layout/AppLayout';
-import { ProtectedRoute } from './components/ProtectedRoute';
+import {
+  AuthenticatedRoute,
+  AdminRoute,
+  JudgeRoute,
+  PublicOnlyRoute,
+} from './components/ProtectedRoute';
 import { ScrollToTop } from './components/layout/ScrollToTop';
 
 // Public pages
@@ -25,6 +30,7 @@ import { AdminSettings } from './pages/admin/AdminSettings';
 
 import { JudgePortal } from './pages/judge/JudgePortal';
 import { NotFound } from './pages/NotFound';
+import { Unauthorized } from './pages/Unauthorized';
 import { SmoothScroll } from './components/layout/SmoothScroll';
 
 export function App() {
@@ -34,108 +40,119 @@ export function App() {
         <BrowserRouter>
           <ScrollToTop />
           <Routes>
-          {/* Public & Participant Routes */}
+          {/* ============================================================
+              Public & Participant Routes
+              ============================================================ */}
           <Route element={<AppLayout />}>
+            {/* Fully public */}
             <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<SignUp />} />
 
-            {/* Registration Wizard (Protected) */}
+            {/* Auth pages — redirect away if already logged in */}
+            <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+            <Route path="/signup" element={<PublicOnlyRoute><SignUp /></PublicOnlyRoute>} />
+
+            {/* Registration Wizard (any authenticated user) */}
             <Route
               path="/register"
               element={
-                <ProtectedRoute>
+                <AuthenticatedRoute>
                   <Registration />
-                </ProtectedRoute>
+                </AuthenticatedRoute>
               }
             />
             <Route
               path="/register/review"
               element={
-                <ProtectedRoute>
+                <AuthenticatedRoute>
                   <Review />
-                </ProtectedRoute>
+                </AuthenticatedRoute>
               }
             />
             <Route
               path="/register/success"
               element={
-                <ProtectedRoute>
+                <AuthenticatedRoute>
                   <Success />
-                </ProtectedRoute>
+                </AuthenticatedRoute>
               }
             />
 
-            {/* Participant Dashboard (Protected) */}
+            {/* Participant Dashboard (any authenticated user) */}
             <Route
               path="/dashboard"
               element={
-                <ProtectedRoute>
+                <AuthenticatedRoute>
                   <Dashboard />
-                </ProtectedRoute>
+                </AuthenticatedRoute>
               }
             />
 
-            {/* Judge Evaluation Portal */}
+            {/* Judge Evaluation Portal (judge role only) */}
             <Route
               path="/judge"
               element={
-                <ProtectedRoute requiredRole="judge">
+                <JudgeRoute>
                   <JudgePortal />
-                </ProtectedRoute>
+                </JudgeRoute>
               }
             />
 
-            {/* 404 Error Page */}
+            {/* Error pages */}
+            <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/404" element={<NotFound />} />
           </Route>
 
-          {/* Admin Routes with AppLayout (hides participant footer on admin console) */}
+          {/* ============================================================
+              Admin Routes (hides participant footer)
+              ============================================================ */}
           <Route element={<AppLayout hideFooter />}>
+            {/* Admin login — public, but redirect away if already admin */}
             <Route path="/admin/login" element={<AdminLogin />} />
+
+            {/* All admin pages — admin role only */}
             <Route
               path="/admin"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <AdminRoute>
                   <AdminDashboard />
-                </ProtectedRoute>
+                </AdminRoute>
               }
             />
             <Route
               path="/admin/registrations"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <AdminRoute>
                   <AdminRegistrations />
-                </ProtectedRoute>
+                </AdminRoute>
               }
             />
             <Route
               path="/admin/registrations/:id"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <AdminRoute>
                   <AdminTeamDetail />
-                </ProtectedRoute>
+                </AdminRoute>
               }
             />
             <Route
               path="/admin/export"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <AdminRoute>
                   <AdminExport />
-                </ProtectedRoute>
+                </AdminRoute>
               }
             />
             <Route
               path="/admin/settings"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <AdminRoute>
                   <AdminSettings />
-                </ProtectedRoute>
+                </AdminRoute>
               }
             />
           </Route>
 
-          {/* Catch-all for any unknown or out-of-website route -> 404 */}
+          {/* Catch-all for any unknown route → 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

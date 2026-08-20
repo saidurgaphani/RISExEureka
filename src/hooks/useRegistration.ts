@@ -220,13 +220,15 @@ export function useRegistration() {
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [errors, setErrors] = useState<StepErrors>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(user));
   const [autosaveStatus, setAutosaveStatus] = useState<AutosaveStatus>('idle');
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [teamId, setTeamId] = useState<string | null>(null);
   const [eventId, setEventId] = useState<string | null>(null);
   const [registrationId, setRegistrationId] = useState<string | null>(null);
   const [isDeadlinePassed, setIsDeadlinePassed] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [applicationStatus, setApplicationStatus] = useState<string>('draft');
 
   const [effectiveUserId, setEffectiveUserId] = useState<string | null>(appUser?.id || null);
   const currentUserId = effectiveUserId;
@@ -313,6 +315,10 @@ export function useRegistration() {
       if (team) {
         setTeamId(team.id);
         setRegistrationId(team.registration_id);
+        setApplicationStatus(team.application_status);
+        if (team.application_status !== 'draft') {
+          setIsSubmitted(true);
+        }
 
         // Load team details
         setFormData(prev => ({
@@ -789,6 +795,8 @@ export function useRegistration() {
 
       const finalRegId = updatedTeam?.registration_id || 'RISE-EUR-SUBMITTED';
       setRegistrationId(finalRegId);
+      setIsSubmitted(true);
+      setApplicationStatus('submitted');
       setLoading(false);
       return { success: true, registrationId: finalRegId };
     } catch (err: any) {
@@ -812,6 +820,8 @@ export function useRegistration() {
     teamId,
     registrationId,
     isDeadlinePassed,
+    isSubmitted,
+    applicationStatus,
     goToStep,
     nextStep,
     prevStep,

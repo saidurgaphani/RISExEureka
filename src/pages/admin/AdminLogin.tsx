@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { supabase } from '../../lib/supabase';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import '../auth/Auth.css';
@@ -11,7 +12,7 @@ export const AdminLogin: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { signIn } = useAuth();
+  const { signIn, signOut } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -26,13 +27,29 @@ export const AdminLogin: React.FC = () => {
 
     setLoading(true);
     const { error: authError } = await signIn(cleanEmail, password);
-    setLoading(false);
 
     if (authError) {
+      setLoading(false);
       setError(authError);
-    } else {
-      navigate('/admin', { replace: true });
+      return;
     }
+
+    // Verify admin role before redirect — never send a non-admin to /admin
+    const { data: profile } = await supabase
+      .from('users')
+      .select('role')
+      .eq('email', cleanEmail)
+      .maybeSingle();
+
+    if (profile?.role !== 'admin') {
+      await signOut();
+      setLoading(false);
+      setError('Access denied. This portal is for authorized administrators only.');
+      return;
+    }
+
+    setLoading(false);
+    navigate('/admin', { replace: true });
   };
 
   return (

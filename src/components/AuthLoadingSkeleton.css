@@ -1,0 +1,35 @@
+.auth-loading-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  width: 100%;
+}
+
+.auth-loading-skeleton__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.auth-loading-skeleton__spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--color-border, #e2e8f0);
+  border-top-color: var(--color-primary, #6366f1);
+  border-radius: 50%;
+  animation: auth-skeleton-spin 0.8s linear infinite;
+}
+
+.auth-loading-skeleton__text {
+  color: var(--color-steel, #94a3b8);
+  font-size: var(--font-size-body-sm, 0.875rem);
+  letter-spacing: 0.02em;
+}
+
+@keyframes auth-skeleton-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
