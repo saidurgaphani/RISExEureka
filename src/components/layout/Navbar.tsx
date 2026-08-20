@@ -20,10 +20,37 @@ export const Navbar: React.FC = () => {
     navigate('/');
   };
 
+  const handleNavClick = (e: React.MouseEvent, targetHash?: string) => {
+    if (location.pathname === '/') {
+      e.preventDefault();
+      const lenis = (window as any).__lenis;
+      if (!targetHash) {
+        if (lenis) {
+          lenis.scrollTo(0, { duration: 1.0 });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        window.history.pushState(null, '', '/');
+      } else {
+        const element = document.querySelector(targetHash) as HTMLElement | null;
+        if (element) {
+          if (lenis) {
+            lenis.scrollTo(element, { offset: -72, duration: 1.2 });
+          } else {
+            const y = element.getBoundingClientRect().top + window.pageYOffset - 72;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+          }
+          window.history.pushState(null, '', `/${targetHash}`);
+        }
+      }
+    }
+    setMobileOpen(false);
+  };
+
   return (
     <header className="navbar">
       <div className="navbar__inner container">
-        <Link to="/" className="navbar__logo">
+        <Link to="/" onClick={(e) => handleNavClick(e)} className="navbar__logo">
           <span className="navbar__logo-text">RISE</span>
           <span className="navbar__logo-accent">×</span>
           <span className="navbar__logo-text">Eureka!</span>
@@ -33,9 +60,9 @@ export const Navbar: React.FC = () => {
         <nav className="navbar__nav">
           {!showAdminNav && (
             <>
-              <Link to="/" className="navbar__link">Home</Link>
-              <a href="/#how-it-works" className="navbar__link">How It Works</a>
-              <a href="/#faq" className="navbar__link">FAQ</a>
+              <Link to="/" onClick={(e) => handleNavClick(e)} className="navbar__link">Home</Link>
+              <Link to="/#how-it-works" onClick={(e) => handleNavClick(e, '#how-it-works')} className="navbar__link">How It Works</Link>
+              <Link to="/#faq" onClick={(e) => handleNavClick(e, '#faq')} className="navbar__link">FAQ</Link>
             </>
           )}
           {showAdminNav && (
@@ -86,9 +113,9 @@ export const Navbar: React.FC = () => {
           <nav className="navbar__mobile-nav">
             {!showAdminNav ? (
               <>
-                <Link to="/" className="navbar__mobile-link">Home</Link>
-                <a href="/#how-it-works" className="navbar__mobile-link">How It Works</a>
-                <a href="/#faq" className="navbar__mobile-link">FAQ</a>
+                <Link to="/" onClick={(e) => handleNavClick(e)} className="navbar__mobile-link">Home</Link>
+                <Link to="/#how-it-works" onClick={(e) => handleNavClick(e, '#how-it-works')} className="navbar__mobile-link">How It Works</Link>
+                <Link to="/#faq" onClick={(e) => handleNavClick(e, '#faq')} className="navbar__mobile-link">FAQ</Link>
               </>
             ) : (
               <>
