@@ -4,6 +4,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { AuthLoadingSkeleton } from './AuthLoadingSkeleton';
 
+import { NotFound } from '../pages/NotFound';
+
 /**
  * =============================================================================
  * Route Guard Architecture
@@ -13,14 +15,10 @@ import { AuthLoadingSkeleton } from './AuthLoadingSkeleton';
  *   1. `loading === false` (auth state fully resolved)
  *   2. All role checks pass
  *
- * While loading, a neutral AuthLoadingSkeleton is shown — it reveals nothing
- * about the target page structure (no admin sidebar, no judge panel, etc.).
- *
- * Guards:
- *   - AuthenticatedRoute : Any logged-in user (participant, admin, judge)
- *   - AdminRoute         : Admin-only pages
- *   - JudgeRoute         : Judge-only pages
- *   - PublicOnlyRoute    : Pages that logged-in users should be redirected away from
+ * While loading, a neutral AuthLoadingSkeleton is shown.
+ * When a user attempts to access an unauthorized route (e.g. participant hitting /admin),
+ * NotFound is rendered IN PLACE — preserving the entered URL without revealing
+ * whether the route exists or belongs to another role.
  * =============================================================================
  */
 
@@ -49,8 +47,7 @@ export const AuthenticatedRoute: React.FC<RouteGuardProps> = ({ children }) => {
 
 // ---------------------------------------------------------------------------
 // AdminRoute — requires authenticated user with role === 'admin'
-// Unauthenticated → /404
-// Wrong role      → /404
+// Unauthorized → Renders 404 in place (URL does not change)
 // ---------------------------------------------------------------------------
 export const AdminRoute: React.FC<RouteGuardProps> = ({ children }) => {
   const { user, appUser, loading } = useAuth();
@@ -60,7 +57,7 @@ export const AdminRoute: React.FC<RouteGuardProps> = ({ children }) => {
   }
 
   if (!user || appUser?.role !== 'admin') {
-    return <Navigate to="/404" replace />;
+    return <NotFound />;
   }
 
   return <>{children}</>;
@@ -68,8 +65,7 @@ export const AdminRoute: React.FC<RouteGuardProps> = ({ children }) => {
 
 // ---------------------------------------------------------------------------
 // JudgeRoute — requires authenticated user with role === 'judge'
-// Unauthenticated → /404
-// Wrong role      → /404
+// Unauthorized → Renders 404 in place (URL does not change)
 // ---------------------------------------------------------------------------
 export const JudgeRoute: React.FC<RouteGuardProps> = ({ children }) => {
   const { user, appUser, loading } = useAuth();
@@ -79,7 +75,7 @@ export const JudgeRoute: React.FC<RouteGuardProps> = ({ children }) => {
   }
 
   if (!user || appUser?.role !== 'judge') {
-    return <Navigate to="/404" replace />;
+    return <NotFound />;
   }
 
   return <>{children}</>;
@@ -129,12 +125,8 @@ export const ParticipantRoute: React.FC<RouteGuardProps> = ({ children }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (appUser?.role === 'admin') {
-    return <Navigate to="/admin" replace />;
-  }
-
-  if (appUser?.role === 'judge') {
-    return <Navigate to="/judge" replace />;
+  if (appUser?.role === 'admin' || appUser?.role === 'judge') {
+    return <NotFound />;
   }
 
   return <>{children}</>;
@@ -143,7 +135,7 @@ export const ParticipantRoute: React.FC<RouteGuardProps> = ({ children }) => {
 // ---------------------------------------------------------------------------
 // RegistrationRoute — for /register and /register/review
 // If already submitted → immediately redirect to /dashboard
-// Admin / Judge        → redirect to /admin or /judge
+// Admin / Judge        → render NotFound in place
 // Unauthenticated      → redirect to /login
 // ---------------------------------------------------------------------------
 export const RegistrationRoute: React.FC<RouteGuardProps> = ({ children }) => {
@@ -218,12 +210,8 @@ export const RegistrationRoute: React.FC<RouteGuardProps> = ({ children }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (appUser?.role === 'admin') {
-    return <Navigate to="/admin" replace />;
-  }
-
-  if (appUser?.role === 'judge') {
-    return <Navigate to="/judge" replace />;
+  if (appUser?.role === 'admin' || appUser?.role === 'judge') {
+    return <NotFound />;
   }
 
   if (teamStatus === 'already_registered') {
