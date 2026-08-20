@@ -157,7 +157,10 @@ export const Login: React.FC = () => {
             label="Email address"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError('');
+            }}
             placeholder="you@example.com"
             autoComplete="email"
             required
@@ -167,7 +170,10 @@ export const Login: React.FC = () => {
             label="Password"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (error) setError('');
+            }}
             placeholder="Enter your password"
             autoComplete="current-password"
             required

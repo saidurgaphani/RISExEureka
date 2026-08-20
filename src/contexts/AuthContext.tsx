@@ -13,6 +13,57 @@ import { auth } from '../lib/firebase';
 import { supabase } from '../lib/supabase';
 import type { User as AppUser, UserRole } from '../lib/database.types';
 
+// Helper to cleanly format Firebase authentication errors into clear, friendly messages
+export function formatAuthError(err: any, fallbackMessage: string): string {
+  if (!err) return fallbackMessage;
+
+  const code = err.code || '';
+  const msg = err.message || '';
+
+  if (code === 'auth/network-request-failed' || msg.includes('network-request-failed') || msg.includes('Failed to fetch')) {
+    return 'Unable to connect to the authentication server. Please check your internet connection and try again.';
+  }
+  if (code === 'auth/email-already-in-use' || msg.includes('email-already-in-use')) {
+    return 'This email address is already registered. Please sign in instead.';
+  }
+  if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential' || msg.includes('invalid-credential')) {
+    return 'Invalid email or password. Please verify your credentials and try again.';
+  }
+  if (code === 'auth/weak-password' || msg.includes('weak-password')) {
+    return 'Password is too weak. Please use at least 6 characters.';
+  }
+  if (code === 'auth/invalid-email' || msg.includes('invalid-email')) {
+    return 'Please enter a valid email address.';
+  }
+  if (code === 'auth/too-many-requests' || msg.includes('too-many-requests')) {
+    return 'Access has been temporarily disabled due to multiple failed attempts. Please try again later or reset your password.';
+  }
+  if (code === 'auth/user-disabled' || msg.includes('user-disabled')) {
+    return 'This account has been deactivated. Please contact support.';
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Sign in was cancelled before completion.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Email authentication is currently unavailable. Please contact the administrator.';
+  }
+  if (code === 'auth/requires-recent-login') {
+    return 'For security reasons, please log in again before continuing.';
+  }
+
+  // Strip generic "Firebase: Error (auth/...)" prefix if present
+  if (typeof msg === 'string') {
+    const match = msg.match(/^Firebase:\s*Error\s*\(([^)]+)\)\.?$/i);
+    if (match) {
+      return fallbackMessage;
+    }
+    const cleanMsg = msg.replace(/^Firebase:\s*Error\s*(\([^)]+\))?:\s*/i, '').trim();
+    if (cleanMsg) return cleanMsg;
+  }
+
+  return fallbackMessage;
+}
+
 interface AuthContextType {
   user: FirebaseUser | null;
   appUser: AppUser | null;
@@ -133,17 +184,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { error: null, needsEmailConfirmation: true };
     } catch (err: any) {
       console.error('Firebase SignUp Error:', err);
-      let errorMsg = 'Failed to create account.';
-      if (err.code === 'auth/email-already-in-use') {
-        errorMsg = 'This email is already registered. Please log in.';
-      } else if (err.code === 'auth/weak-password') {
-        errorMsg = 'Password should be at least 6 characters.';
-      } else if (err.code === 'auth/invalid-email') {
-        errorMsg = 'Please enter a valid email address.';
-      } else if (err.message) {
-        errorMsg = err.message;
-      }
-      return { error: errorMsg };
+      return { error: formatAuthError(err, 'Failed to create account. Please try again.') };
     }
   };
 
@@ -164,15 +205,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { error: null };
     } catch (err: any) {
       console.error('Firebase SignIn Error:', err);
-      let errorMsg = 'Invalid email or password.';
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-        errorMsg = 'Invalid email or password.';
-      } else if (err.code === 'auth/too-many-requests') {
-        errorMsg = 'Access to this account has been temporarily disabled due to many failed login attempts. Please reset your password or try again later.';
-      } else if (err.message) {
-        errorMsg = err.message;
-      }
-      return { error: errorMsg };
+      return { error: formatAuthError(err, 'Invalid email or password.') };
     }
   };
 
@@ -190,13 +223,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       if (targetEmail) {
-        // If not currently signed in, send password reset / verification notice
         await sendPasswordResetEmail(auth, targetEmail.trim().toLowerCase(), actionCodeSettings);
       }
       return { error: null };
     } catch (err: any) {
       console.error('Firebase Resend Verification Error:', err);
-      return { error: err?.message || 'Failed to resend confirmation email.' };
+      return { error: formatAuthError(err, 'Failed to resend confirmation email.') };
     }
   };
 
@@ -211,7 +243,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { error: null };
     } catch (err: any) {
       console.error('Firebase Reset Password Error:', err);
-      return { error: err?.message || 'Failed to send password reset email.' };
+      return { error: formatAuthError(err, 'Failed to send password reset email.') };
     }
   };
 
@@ -221,25 +253,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAppUser(null);
   };
 
-  const isAdmin = appUser?.role === 'admin';
-  const isJudge = appUser?.role === 'judge';
-
   return (
-    <AuthContext.Provider value={{
-      user,
-      appUser,
-      loading,
-      signUp,
-      signIn,
-      resendVerificationEmail,
-      resetPassword,
-      signOut,
-      isAdmin,
-      isJudge,
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        appUser,
+        loading,
+        signUp,
+        signIn,
+        resendVerificationEmail,
+        resetPassword,
+        signOut,
+        isAdmin: appUser?.role === 'admin',
+        isJudge: appUser?.role === 'judge',
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 };
-
-export default AuthContext;

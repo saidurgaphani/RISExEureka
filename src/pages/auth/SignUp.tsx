@@ -99,7 +99,10 @@ export const SignUp: React.FC = () => {
             label="Full name"
             type="text"
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
+            onChange={(e) => {
+              setFullName(e.target.value);
+              if (error) setError('');
+            }}
             placeholder="Your full name"
             autoComplete="name"
             required
@@ -109,7 +112,10 @@ export const SignUp: React.FC = () => {
             label="Email address"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError('');
+            }}
             placeholder="you@example.com"
             autoComplete="email"
             required
@@ -119,7 +125,10 @@ export const SignUp: React.FC = () => {
             label="Password"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (error) setError('');
+            }}
             placeholder="At least 6 characters"
             autoComplete="new-password"
             required
@@ -129,7 +138,10 @@ export const SignUp: React.FC = () => {
             label="Confirm password"
             type="password"
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              if (error) setError('');
+            }}
             placeholder="Confirm your password"
             autoComplete="new-password"
             required

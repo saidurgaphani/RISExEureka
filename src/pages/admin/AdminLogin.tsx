@@ -57,7 +57,10 @@ export const AdminLogin: React.FC = () => {
             label="Admin Email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError('');
+            }}
             placeholder="admin@risexeureka.com"
             autoComplete="email"
             required
@@ -67,8 +70,11 @@ export const AdminLogin: React.FC = () => {
             label="Password"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (error) setError('');
+            }}
+            placeholder="Enter admin password"
             autoComplete="current-password"
             required
           />
