@@ -222,6 +222,7 @@ export type Database = {
           results_published: boolean
           updated_at: string
           venue: string | null
+          timeline?: Array<{ id: string; date: string; title: string; description: string; isActive?: boolean }> | null
         }
         Insert: {
           contact_email?: string | null
@@ -241,6 +242,7 @@ export type Database = {
           results_published?: boolean
           updated_at?: string
           venue?: string | null
+          timeline?: Array<{ id: string; date: string; title: string; description: string; isActive?: boolean }> | null
         }
         Update: {
           contact_email?: string | null
@@ -260,6 +262,7 @@ export type Database = {
           results_published?: boolean
           updated_at?: string
           venue?: string | null
+          timeline?: Array<{ id: string; date: string; title: string; description: string; isActive?: boolean }> | null
         }
         Relationships: []
       }

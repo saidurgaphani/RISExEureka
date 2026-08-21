@@ -569,30 +569,20 @@ export const Landing: React.FC = () => {
             <h2 className="section__title">Timeline</h2>
           </div>
           <div className="timeline">
-            <div className="timeline__item">
-              <div className="timeline__marker timeline__marker--active" />
-              <div className="timeline__content">
-                <span className="timeline__date">23 AUG</span>
-                <h3 className="timeline__label">Registration Deadline</h3>
-                <p className="timeline__desc">Complete your application and Eureka! verification before 23:59 IST</p>
+            {(eventData?.timeline && Array.isArray(eventData.timeline) && eventData.timeline.length > 0 ? eventData.timeline : [
+              { id: '1', date: '23 AUG', title: 'Registration Deadline', description: 'Complete your application and Eureka! verification before 23:59 IST', isActive: true },
+              { id: '2', date: '28 AUG', title: 'Pitching Event', description: 'Campus competition & live jury evaluation', isActive: false },
+              { id: '3', date: '29 AUG', title: 'Results & Incubation', description: 'Awards and incubation onboarding', isActive: false },
+            ]).map((milestone) => (
+              <div key={milestone.id} className="timeline__item">
+                <div className={`timeline__marker ${milestone.isActive ? 'timeline__marker--active' : ''}`} />
+                <div className="timeline__content">
+                  <span className="timeline__date">{milestone.date}</span>
+                  <h3 className="timeline__label">{milestone.title}</h3>
+                  <p className="timeline__desc">{milestone.description}</p>
+                </div>
               </div>
-            </div>
-            <div className="timeline__item">
-              <div className="timeline__marker" />
-              <div className="timeline__content">
-                <span className="timeline__date">28 AUG</span>
-                <h3 className="timeline__label">Pitching Event</h3>
-                <p className="timeline__desc">Campus competition & live jury evaluation</p>
-              </div>
-            </div>
-            <div className="timeline__item">
-              <div className="timeline__marker" />
-              <div className="timeline__content">
-                <span className="timeline__date">29 AUG</span>
-                <h3 className="timeline__label">Results & Incubation</h3>
-                <p className="timeline__desc">Awards and incubation onboarding</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>

@@ -3,7 +3,7 @@ import {
   Settings, Save, Megaphone, Check,
   Users, UserCheck, Shield, AlertCircle,
   RotateCcw, Trash2, Power, CheckCircle2,
-  XCircle, Clock
+  XCircle, Clock, Calendar, Plus, ArrowUp, ArrowDown
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -15,6 +15,38 @@ import { useAuth } from '../../contexts/AuthContext';
 import { EVENT_CONFIG } from '../../config/event.config';
 import type { Event, User as AppUser, UserRole, Announcement } from '../../lib/database.types';
 import './AdminSettings.css';
+
+export interface TimelineMilestone {
+  id: string;
+  date: string;
+  title: string;
+  description: string;
+  isActive?: boolean;
+}
+
+const DEFAULT_TIMELINE: TimelineMilestone[] = [
+  {
+    id: '1',
+    date: '23 AUG',
+    title: 'Registration Deadline',
+    description: 'Complete your application and Eureka! verification before 23:59 IST',
+    isActive: true,
+  },
+  {
+    id: '2',
+    date: '28 AUG',
+    title: 'Pitching Event',
+    description: 'Campus competition & live jury evaluation',
+    isActive: false,
+  },
+  {
+    id: '3',
+    date: '29 AUG',
+    title: 'Results & Incubation',
+    description: 'Awards and incubation onboarding',
+    isActive: false,
+  },
+];
 
 const ROLE_FILTER_OPTIONS = [
   { value: 'staff', label: 'Staff Accounts (Admins & Judges)' },
@@ -53,6 +85,9 @@ export const AdminSettings: React.FC = () => {
   const [resultsPublished, setResultsPublished] = useState<boolean>(false);
   const [isRegistrationOpen, setIsRegistrationOpen] = useState<boolean>(true);
   const [venue, setVenue] = useState<string>(EVENT_CONFIG.VENUE);
+
+  // Timeline Milestones state
+  const [timeline, setTimeline] = useState<TimelineMilestone[]>(DEFAULT_TIMELINE);
 
   // Announcement state
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -105,7 +140,6 @@ export const AdminSettings: React.FC = () => {
   const fetchEventConfig = useCallback(async () => {
     setLoading(true);
     try {
-      // Query latest event regardless of active status so admin can edit even if closed
       const { data, error } = await supabase
         .from('events')
         .select('*')
@@ -135,9 +169,12 @@ export const AdminSettings: React.FC = () => {
         setIsRegistrationOpen(d.is_active ?? true);
         setVenue(d.venue || EVENT_CONFIG.VENUE);
 
+        if (d.timeline && Array.isArray(d.timeline) && d.timeline.length > 0) {
+          setTimeline(d.timeline);
+        }
+
         await fetchAnnouncements(d.id);
       } else {
-        // Fallback default
         setDeadline('2026-08-23T23:59');
         setIsRegistrationOpen(true);
       }
@@ -154,7 +191,7 @@ export const AdminSettings: React.FC = () => {
     fetchEventConfig();
   }, [fetchEventConfig]);
 
-  // Save Settings
+  // Save Settings & Timeline
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -173,6 +210,7 @@ export const AdminSettings: React.FC = () => {
         results_published: resultsPublished,
         is_active: isRegistrationOpen,
         venue: venue.trim() || EVENT_CONFIG.VENUE,
+        timeline,
       };
 
       if (event?.id) {
@@ -226,9 +264,57 @@ export const AdminSettings: React.FC = () => {
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err: any) {
       console.error('Failed to toggle registration status:', err);
-      setIsRegistrationOpen(!nextStatus); // revert
+      setIsRegistrationOpen(!nextStatus);
       setSaveError(err?.message || 'Failed to update registration status.');
     }
+  };
+
+  // Timeline Milestone Handlers
+  const handleAddMilestone = () => {
+    const newId = String(Date.now());
+    setTimeline(prev => [
+      ...prev,
+      {
+        id: newId,
+        date: 'TBA',
+        title: 'New Phase',
+        description: 'Milestone description',
+        isActive: false,
+      },
+    ]);
+  };
+
+  const handleUpdateMilestone = (id: string, field: keyof TimelineMilestone, value: any) => {
+    setTimeline(prev =>
+      prev.map(m => (m.id === id ? { ...m, [field]: value } : m))
+    );
+  };
+
+  const handleSetActiveMilestone = (id: string) => {
+    setTimeline(prev =>
+      prev.map(m => ({ ...m, isActive: m.id === id }))
+    );
+  };
+
+  const handleRemoveMilestone = (id: string) => {
+    if (timeline.length <= 1) {
+      alert('Event must have at least one timeline milestone.');
+      return;
+    }
+    setTimeline(prev => prev.filter(m => m.id !== id));
+  };
+
+  const handleMoveMilestone = (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= timeline.length) return;
+
+    setTimeline(prev => {
+      const copy = [...prev];
+      const temp = copy[index];
+      copy[index] = copy[targetIndex];
+      copy[targetIndex] = temp;
+      return copy;
+    });
   };
 
   // Post Announcement
@@ -281,7 +367,6 @@ export const AdminSettings: React.FC = () => {
     }
   };
 
-  // Delete Announcement
   const handleDeleteAnnouncement = async (annId: string) => {
     if (!confirm('Are you sure you want to remove this announcement?')) return;
     try {
@@ -385,7 +470,7 @@ export const AdminSettings: React.FC = () => {
     return (
       <div className="admin-team-loading">
         <div className="data-table__spinner" style={{ width: '28px', height: '28px' }} />
-        <span>Loading system settings & user roles...</span>
+        <span>Loading system settings & timeline...</span>
       </div>
     );
   }
@@ -399,9 +484,9 @@ export const AdminSettings: React.FC = () => {
             <Settings size={15} />
             <span>Platform Governance</span>
           </div>
-          <h1 className="admin-page-header__title">System Settings & Role Management</h1>
+          <h1 className="admin-page-header__title">System Settings & Event Timeline</h1>
           <p className="admin-page-header__subtitle">
-            Configure event parameters, registration constraints, broadcast live notices, and manage judge roles.
+            Configure event parameters, custom public timeline milestones, broadcast live notices, and manage judge roles.
           </p>
         </div>
       </div>
@@ -409,7 +494,7 @@ export const AdminSettings: React.FC = () => {
       {savedSuccess && (
         <div className="settings-alert settings-alert--success">
           <Check size={18} />
-          <span>System configuration and registration status updated successfully.</span>
+          <span>System configuration and timeline milestones updated successfully.</span>
         </div>
       )}
 
@@ -420,6 +505,7 @@ export const AdminSettings: React.FC = () => {
         </div>
       )}
 
+      {/* Row 1: Event Rules & Announcements */}
       <div className="settings-grid">
         {/* Column 1: Event Configuration */}
         <form onSubmit={handleSaveSettings}>
@@ -583,7 +669,7 @@ export const AdminSettings: React.FC = () => {
                 loading={saving}
               >
                 <Save size={14} />
-                <span>Save Configuration</span>
+                <span>Save All Settings & Timeline</span>
               </Button>
             </div>
           </div>
@@ -696,7 +782,147 @@ export const AdminSettings: React.FC = () => {
         </div>
       </div>
 
-      {/* Section 3: Admin & Judge Role Management */}
+      {/* Row 2: Event Timeline Milestones Manager */}
+      <div className="settings-card">
+        <div className="settings-section-header" style={{ justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Calendar size={18} color="var(--color-primary, #0064e0)" />
+            <h2 className="settings-section-title">Event Timeline Milestones Management</h2>
+          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleAddMilestone}
+          >
+            <Plus size={14} />
+            <span>Add Milestone</span>
+          </Button>
+        </div>
+
+        <p style={{ fontSize: '13px', color: 'var(--color-steel)', margin: 0 }}>
+          Customize the timeline dates, milestone titles, and descriptions rendered on the public landing page. Highlight the current active phase.
+        </p>
+
+        {/* Live Preview Strip */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-steel)', textTransform: 'uppercase' }}>
+            Website Live Timeline Preview
+          </span>
+          <div className="timeline-preview-strip">
+            {timeline.map((m) => (
+              <div key={m.id} className="timeline-preview-item">
+                <div className={`timeline-preview-dot ${m.isActive ? 'timeline-preview-dot--active' : ''}`} />
+                <span className="timeline-preview-date">{m.date || 'TBA'}</span>
+                <span className="timeline-preview-title">{m.title || 'Milestone'}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Milestones Editor List */}
+        <div className="timeline-milestones-list">
+          {timeline.map((m, index) => (
+            <div
+              key={m.id}
+              className={`timeline-milestone-card ${m.isActive ? 'timeline-milestone-card--active' : ''}`}
+            >
+              <div className="timeline-milestone-header">
+                <div className="timeline-milestone-badge">
+                  <span>Phase {index + 1}</span>
+                  {m.isActive && <Badge variant="success">ACTIVE STAGE</Badge>}
+                </div>
+
+                <div className="timeline-milestone-actions">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleSetActiveMilestone(m.id)}
+                    style={{ fontSize: '12px' }}
+                  >
+                    {m.isActive ? 'Active Stage' : 'Set as Active'}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={index === 0}
+                    onClick={() => handleMoveMilestone(index, 'up')}
+                    style={{ padding: '6px' }}
+                    title="Move Up"
+                  >
+                    <ArrowUp size={14} />
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={index === timeline.length - 1}
+                    onClick={() => handleMoveMilestone(index, 'down')}
+                    style={{ padding: '6px' }}
+                    title="Move Down"
+                  >
+                    <ArrowDown size={14} />
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRemoveMilestone(m.id)}
+                    style={{ color: '#dc2626', padding: '6px' }}
+                    title="Delete Milestone"
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="timeline-milestone-fields">
+                <Input
+                  label="Date Badge"
+                  placeholder="e.g. 23 AUG"
+                  value={m.date}
+                  onChange={(e) => handleUpdateMilestone(m.id, 'date', e.target.value)}
+                  required
+                />
+                <Input
+                  label="Milestone Title"
+                  placeholder="e.g. Registration Deadline"
+                  value={m.title}
+                  onChange={(e) => handleUpdateMilestone(m.id, 'title', e.target.value)}
+                  required
+                />
+                <Input
+                  label="Description"
+                  placeholder="e.g. Complete your application and Eureka! verification"
+                  value={m.description}
+                  onChange={(e) => handleUpdateMilestone(m.id, 'description', e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={handleSaveSettings}
+            loading={saving}
+          >
+            <Save size={14} />
+            <span>Save Timeline Milestones</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Row 3: Admin & Judge Role Management */}
       <div className="settings-card">
         <div className="settings-section-header">
           <Shield size={18} color="var(--color-primary, #0064e0)" />

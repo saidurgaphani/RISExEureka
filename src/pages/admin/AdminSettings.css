@@ -35,7 +35,7 @@
 
 .settings-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1.1fr;
+  grid-template-columns: 1.35fr 1.15fr;
   gap: var(--spacing-xl, 24px);
   align-items: start;
 }
@@ -113,6 +113,111 @@
   margin-top: 2px;
 }
 
+/* -------------------------------------------------------------------------
+   Timeline Milestones Editor
+   ------------------------------------------------------------------------- */
+.timeline-milestones-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.timeline-milestone-card {
+  background-color: var(--color-surface-soft, #f1f4f7);
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  border-radius: var(--rounded-xl, 14px);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  transition: border-color var(--transition-fast);
+}
+
+.timeline-milestone-card--active {
+  border-color: #3b82f6;
+  background-color: #f8faff;
+}
+
+.timeline-milestone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.timeline-milestone-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-ink-deep, #0a1317);
+}
+
+.timeline-milestone-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeline-milestone-fields {
+  display: grid;
+  grid-template-columns: 140px 1.2fr 2fr;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.timeline-preview-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background-color: #0a1317;
+  border-radius: var(--rounded-xl, 14px);
+  color: #ffffff;
+  gap: 16px;
+  overflow-x: auto;
+}
+
+.timeline-preview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  min-width: 130px;
+  flex: 1;
+}
+
+.timeline-preview-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #4b5563;
+  margin-bottom: 4px;
+}
+
+.timeline-preview-dot--active {
+  background-color: #3b82f6;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+}
+
+.timeline-preview-date {
+  font-size: 11px;
+  font-weight: 800;
+  color: #60a5fa;
+  text-transform: uppercase;
+}
+
+.timeline-preview-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
 /* Role Grant Box */
 .role-grant-box {
   background-color: var(--color-surface-soft, #f1f4f7);
@@ -182,6 +287,17 @@
 @media (max-width: 1024px) {
   .settings-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .timeline-milestone-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-preview-strip {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 
