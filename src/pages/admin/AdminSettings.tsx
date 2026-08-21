@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   Settings, Save, Megaphone, Check,
   Users, UserCheck, Shield, AlertCircle,
-  RotateCcw
+  RotateCcw, Trash2, Power, CheckCircle2,
+  XCircle, Clock
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -11,7 +12,8 @@ import { Textarea } from '../../components/ui/Textarea';
 import { Badge } from '../../components/ui/Badge';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import type { Event, User as AppUser, UserRole } from '../../lib/database.types';
+import { EVENT_CONFIG } from '../../config/event.config';
+import type { Event, User as AppUser, UserRole, Announcement } from '../../lib/database.types';
 import './AdminSettings.css';
 
 const ROLE_FILTER_OPTIONS = [
@@ -37,28 +39,32 @@ export const AdminSettings: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [event, setEvent] = useState<Event | null>(null);
 
   // Form states
-  const [name, setName] = useState('RISExEureka!');
-  const [deadline, setDeadline] = useState('2026-09-30T23:59');
-  const [requiredNecId, setRequiredNecId] = useState('NEC2685106');
-  const [maxTeamSize, setMaxTeamSize] = useState(3);
-  const [pitchDuration, setPitchDuration] = useState(2);
-  const [qaDuration, setQaDuration] = useState(3);
-  const [minShortlistTarget, setMinShortlistTarget] = useState(20);
-  const [resultsPublished, setResultsPublished] = useState(false);
-  const [venue, setVenue] = useState('Auditorium Main Stage, NEC Campus');
+  const [name, setName] = useState<string>(EVENT_CONFIG.NAME);
+  const [deadline, setDeadline] = useState<string>('2026-08-23T23:59');
+  const [requiredNecId, setRequiredNecId] = useState<string>(EVENT_CONFIG.REQUIRED_NEC_ID);
+  const [maxTeamSize, setMaxTeamSize] = useState<number>(EVENT_CONFIG.MAX_TEAM_SIZE);
+  const [pitchDuration, setPitchDuration] = useState<number>(EVENT_CONFIG.PITCH_DURATION_MINUTES);
+  const [qaDuration, setQaDuration] = useState<number>(EVENT_CONFIG.QA_DURATION_MINUTES);
+  const [minShortlistTarget, setMinShortlistTarget] = useState<number>(EVENT_CONFIG.MIN_SHORTLIST_TARGET);
+  const [resultsPublished, setResultsPublished] = useState<boolean>(false);
+  const [isRegistrationOpen, setIsRegistrationOpen] = useState<boolean>(true);
+  const [venue, setVenue] = useState<string>(EVENT_CONFIG.VENUE);
 
   // Announcement state
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [annTitle, setAnnTitle] = useState('');
   const [annContent, setAnnContent] = useState('');
   const [postingAnn, setPostingAnn] = useState(false);
   const [annSuccess, setAnnSuccess] = useState(false);
+  const [annError, setAnnError] = useState('');
 
   // User Management state
   const [usersList, setUsersList] = useState<AppUser[]>([]);
-  const [roleFilter, setRoleFilter] = useState('staff'); // DEFAULT: Only Admin & Judge accounts
+  const [roleFilter, setRoleFilter] = useState('staff');
   const [sortOption, setSortOption] = useState('role_desc');
   const [userSearch, setUserSearch] = useState('');
   const [targetEmail, setTargetEmail] = useState('');
@@ -67,7 +73,7 @@ export const AdminSettings: React.FC = () => {
   const [roleSuccessMsg, setRoleSuccessMsg] = useState('');
   const [roleErrorMsg, setRoleErrorMsg] = useState('');
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('users')
@@ -79,93 +85,185 @@ export const AdminSettings: React.FC = () => {
     } catch (err) {
       console.error('Error fetching users:', err);
     }
-  };
-
-  useEffect(() => {
-    const fetchEventConfig = async () => {
-      setLoading(true);
-      try {
-        const { data } = await supabase
-          .from('events')
-          .select('*')
-          .eq('is_active', true)
-          .single();
-
-        if (data) {
-          const d = data as unknown as Event;
-          setEvent(d);
-          setName(d.name);
-          if (d.registration_deadline) {
-            setDeadline(d.registration_deadline.slice(0, 16));
-          }
-          setRequiredNecId(d.required_nec_id || 'NEC2685106');
-          setMaxTeamSize(d.max_team_size || 3);
-          setPitchDuration(d.pitch_duration_minutes || 2);
-          setQaDuration(d.qa_duration_minutes || 3);
-          setMinShortlistTarget(d.min_shortlist_target || 20);
-          setResultsPublished(d.results_published || false);
-          setVenue(d.venue || 'Auditorium Main Stage, NEC Campus');
-        }
-
-        await fetchUsers();
-      } catch (err) {
-        console.error('Error fetching event config:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEventConfig();
   }, []);
 
+  const fetchAnnouncements = useCallback(async (eventId?: string) => {
+    try {
+      let query = supabase.from('announcements').select('*').order('created_at', { ascending: false });
+      if (eventId) {
+        query = query.eq('event_id', eventId);
+      }
+      const { data, error } = await query;
+      if (!error && data) {
+        setAnnouncements(data as unknown as Announcement[]);
+      }
+    } catch (err) {
+      console.error('Error fetching announcements:', err);
+    }
+  }, []);
+
+  const fetchEventConfig = useCallback(async () => {
+    setLoading(true);
+    try {
+      // Query latest event regardless of active status so admin can edit even if closed
+      const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error fetching event config:', error);
+      }
+
+      if (data) {
+        const d = data as unknown as Event;
+        setEvent(d);
+        setName(d.name || EVENT_CONFIG.NAME);
+        if (d.registration_deadline) {
+          setDeadline(d.registration_deadline.slice(0, 16));
+        } else {
+          setDeadline('2026-08-23T23:59');
+        }
+        setRequiredNecId(d.required_nec_id || EVENT_CONFIG.REQUIRED_NEC_ID);
+        setMaxTeamSize(d.max_team_size || EVENT_CONFIG.MAX_TEAM_SIZE);
+        setPitchDuration(d.pitch_duration_minutes || EVENT_CONFIG.PITCH_DURATION_MINUTES);
+        setQaDuration(d.qa_duration_minutes || EVENT_CONFIG.QA_DURATION_MINUTES);
+        setMinShortlistTarget(d.min_shortlist_target || EVENT_CONFIG.MIN_SHORTLIST_TARGET);
+        setResultsPublished(d.results_published || false);
+        setIsRegistrationOpen(d.is_active ?? true);
+        setVenue(d.venue || EVENT_CONFIG.VENUE);
+
+        await fetchAnnouncements(d.id);
+      } else {
+        // Fallback default
+        setDeadline('2026-08-23T23:59');
+        setIsRegistrationOpen(true);
+      }
+
+      await fetchUsers();
+    } catch (err) {
+      console.error('Error fetching system config:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchAnnouncements, fetchUsers]);
+
+  useEffect(() => {
+    fetchEventConfig();
+  }, [fetchEventConfig]);
+
+  // Save Settings
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!event) return;
     setSaving(true);
     setSavedSuccess(false);
+    setSaveError('');
 
     try {
-      const { error } = await supabase
-        .from('events')
-        .update({
-          name,
-          registration_deadline: new Date(deadline).toISOString(),
-          required_nec_id: requiredNecId.trim(),
-          max_team_size: maxTeamSize,
-          pitch_duration_minutes: pitchDuration,
-          qa_duration_minutes: qaDuration,
-          min_shortlist_target: minShortlistTarget,
-          results_published: resultsPublished,
-          venue: venue.trim(),
-        })
-        .eq('id', event.id);
+      const payload = {
+        name: name.trim() || EVENT_CONFIG.NAME,
+        registration_deadline: new Date(deadline).toISOString(),
+        required_nec_id: requiredNecId.trim() || EVENT_CONFIG.REQUIRED_NEC_ID,
+        max_team_size: maxTeamSize,
+        pitch_duration_minutes: pitchDuration,
+        qa_duration_minutes: qaDuration,
+        min_shortlist_target: minShortlistTarget,
+        results_published: resultsPublished,
+        is_active: isRegistrationOpen,
+        venue: venue.trim() || EVENT_CONFIG.VENUE,
+      };
 
-      if (error) throw error;
+      if (event?.id) {
+        const { data, error } = await supabase
+          .from('events')
+          .update(payload)
+          .eq('id', event.id)
+          .select()
+          .single();
+
+        if (error) throw error;
+        if (data) setEvent(data as unknown as Event);
+      } else {
+        const { data, error } = await supabase
+          .from('events')
+          .insert(payload)
+          .select()
+          .single();
+
+        if (error) throw error;
+        if (data) setEvent(data as unknown as Event);
+      }
 
       setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 3500);
-    } catch (err) {
+      setTimeout(() => setSavedSuccess(false), 4000);
+    } catch (err: any) {
       console.error('Failed to update event settings:', err);
+      setSaveError(err?.message || 'Failed to save event settings.');
     } finally {
       setSaving(false);
     }
   };
 
+  // Toggle Registration Open/Closed immediately
+  const handleToggleRegistrationStatus = async () => {
+    const nextStatus = !isRegistrationOpen;
+    setIsRegistrationOpen(nextStatus);
+    setSavedSuccess(false);
+    setSaveError('');
+
+    try {
+      if (event?.id) {
+        const { error } = await supabase
+          .from('events')
+          .update({ is_active: nextStatus })
+          .eq('id', event.id);
+
+        if (error) throw error;
+      }
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
+    } catch (err: any) {
+      console.error('Failed to toggle registration status:', err);
+      setIsRegistrationOpen(!nextStatus); // revert
+      setSaveError(err?.message || 'Failed to update registration status.');
+    }
+  };
+
+  // Post Announcement
   const handlePostAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!annTitle.trim() || !annContent.trim()) return;
 
     setPostingAnn(true);
     setAnnSuccess(false);
+    setAnnError('');
 
     try {
+      let targetEventId = event?.id;
+      if (!targetEventId) {
+        const { data: latestEvent } = await supabase
+          .from('events')
+          .select('id')
+          .limit(1)
+          .maybeSingle();
+        targetEventId = latestEvent?.id;
+      }
+
+      if (!targetEventId) {
+        throw new Error('Event configuration not initialized in database.');
+      }
+
       const { error } = await supabase
         .from('announcements')
         .insert({
+          event_id: targetEventId,
           title: annTitle.trim(),
           content: annContent.trim(),
-          is_pinned: true,
-          created_by_user_id: appUser?.id || null,
+          is_published: true,
+          published_at: new Date().toISOString(),
+          created_by: appUser?.id || null,
         });
 
       if (error) throw error;
@@ -173,11 +271,26 @@ export const AdminSettings: React.FC = () => {
       setAnnSuccess(true);
       setAnnTitle('');
       setAnnContent('');
+      await fetchAnnouncements(targetEventId);
       setTimeout(() => setAnnSuccess(false), 3500);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to post announcement:', err);
+      setAnnError(err?.message || 'Failed to broadcast announcement.');
     } finally {
       setPostingAnn(false);
+    }
+  };
+
+  // Delete Announcement
+  const handleDeleteAnnouncement = async (annId: string) => {
+    if (!confirm('Are you sure you want to remove this announcement?')) return;
+    try {
+      const { error } = await supabase.from('announcements').delete().eq('id', annId);
+      if (error) throw error;
+      setAnnouncements(prev => prev.filter(a => a.id !== annId));
+    } catch (err) {
+      console.error('Failed to delete announcement:', err);
+      alert('Failed to delete announcement.');
     }
   };
 
@@ -218,16 +331,13 @@ export const AdminSettings: React.FC = () => {
 
   // Filter & Sort Logic
   const filteredAndSortedUsers = useMemo(() => {
-    // 1. Role Filter
     const filtered = usersList.filter(u => {
-      // Role filter
       if (roleFilter === 'staff') {
         if (u.role !== 'admin' && u.role !== 'judge') return false;
       } else if (roleFilter !== 'all') {
         if (u.role !== roleFilter) return false;
       }
 
-      // Search Query
       if (userSearch.trim()) {
         const q = userSearch.toLowerCase();
         const matchEmail = u.email.toLowerCase().includes(q);
@@ -238,7 +348,6 @@ export const AdminSettings: React.FC = () => {
       return true;
     });
 
-    // 2. Sort
     return filtered.sort((a, b) => {
       if (sortOption === 'role_desc') {
         const roleOrder: Record<string, number> = { admin: 1, judge: 2, participant: 3 };
@@ -300,7 +409,14 @@ export const AdminSettings: React.FC = () => {
       {savedSuccess && (
         <div className="settings-alert settings-alert--success">
           <Check size={18} />
-          <span>Event rules & constraints have been updated and saved to the database.</span>
+          <span>System configuration and registration status updated successfully.</span>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="settings-alert settings-alert--error">
+          <AlertCircle size={18} />
+          <span>{saveError}</span>
         </div>
       )}
 
@@ -313,6 +429,68 @@ export const AdminSettings: React.FC = () => {
               <h2 className="settings-section-title">Event Rules & Constraints</h2>
             </div>
 
+            {/* Prominent Master Registration Status Switch */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '16px 18px',
+                borderRadius: 'var(--rounded-xl, 16px)',
+                backgroundColor: isRegistrationOpen ? '#eff6ff' : '#fef2f2',
+                border: isRegistrationOpen ? '1.5px solid #93c5fd' : '1.5px solid #fca5a5',
+                gap: '14px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '10px',
+                    backgroundColor: isRegistrationOpen ? '#0064e0' : '#dc2626',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#ffffff',
+                  }}
+                >
+                  <Power size={20} />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '14px', fontWeight: 800, color: '#0a1317' }}>
+                      Registration Lifecycle Status:
+                    </span>
+                    <Badge variant={isRegistrationOpen ? 'success' : 'critical'}>
+                      {isRegistrationOpen ? 'OPEN / ACTIVE' : 'CLOSED (MANUAL OVERRIDE)'}
+                    </Badge>
+                  </div>
+                  <p style={{ fontSize: '12px', color: 'var(--color-steel)', margin: '2px 0 0 0' }}>
+                    {isRegistrationOpen
+                      ? 'Participants can start new applications and submit dossiers until the deadline.'
+                      : 'Applications are locked. Landing page & registration routes display "Registrations Closed".'}
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant={isRegistrationOpen ? 'outline' : 'primary'}
+                size="sm"
+                onClick={handleToggleRegistrationStatus}
+                style={{
+                  backgroundColor: isRegistrationOpen ? '#ffffff' : '#dc2626',
+                  color: isRegistrationOpen ? '#dc2626' : '#ffffff',
+                  borderColor: isRegistrationOpen ? '#fca5a5' : '#dc2626',
+                }}
+              >
+                {isRegistrationOpen ? <XCircle size={14} /> : <CheckCircle2 size={14} />}
+                <span>{isRegistrationOpen ? 'Close Registrations Now' : 'Open Registrations Now'}</span>
+              </Button>
+            </div>
+
             <div className="settings-fields-stack">
               <Input
                 label="Competition Event Name"
@@ -322,11 +500,11 @@ export const AdminSettings: React.FC = () => {
               />
 
               <Input
-                label="Registration Deadline (IST)"
+                label="Registration Deadline (IST) — Default: 23 Aug 2026"
                 type="datetime-local"
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
-                helperText="Submissions are automatically locked upon deadline expiration"
+                helperText="Submissions automatically lock upon deadline expiration (23 August 2026, 23:59:59 IST)"
                 required
               />
 
@@ -393,7 +571,7 @@ export const AdminSettings: React.FC = () => {
                     onChange={(e) => setResultsPublished(e.target.checked)}
                   />
                   <div>
-                    <span className="toggle-title">Publish Competition Results & Feedback</span>
+                    <span className="toggle-title">Publish Competition Results & Scores</span>
                     <span className="toggle-desc">When enabled, final jury scores and feedback become visible on participant dashboards.</span>
                   </div>
                 </label>
@@ -411,7 +589,7 @@ export const AdminSettings: React.FC = () => {
           </div>
         </form>
 
-        {/* Column 2: Live Announcement Broadcast */}
+        {/* Column 2: Live Announcement Broadcast & Management */}
         <div className="settings-card">
           <div className="settings-section-header">
             <Megaphone size={18} color="#d97706" />
@@ -419,7 +597,7 @@ export const AdminSettings: React.FC = () => {
           </div>
 
           <p style={{ fontSize: '13px', color: 'var(--color-steel)', margin: 0 }}>
-            Publish a high-priority banner notice visible to all registered participants on their dashboards.
+            Publish a high-priority banner notice visible to all registered participants on their dashboards and landing page.
           </p>
 
           {annSuccess && (
@@ -429,10 +607,17 @@ export const AdminSettings: React.FC = () => {
             </div>
           )}
 
+          {annError && (
+            <div className="settings-alert settings-alert--error">
+              <AlertCircle size={16} />
+              <span>{annError}</span>
+            </div>
+          )}
+
           <form onSubmit={handlePostAnnouncement} className="settings-fields-stack">
             <Input
               label="Announcement Headline"
-              placeholder="e.g. Round 1 Shortlist Announced! Check your dashboard"
+              placeholder="e.g. Registration Extended to 23 Aug! Check details"
               value={annTitle}
               onChange={(e) => setAnnTitle(e.target.value)}
               required
@@ -440,10 +625,10 @@ export const AdminSettings: React.FC = () => {
 
             <Textarea
               label="Detailed Message Content"
-              placeholder="Enter detailed announcements, next steps, or schedule updates..."
+              placeholder="Enter detailed announcements, schedule updates, or next steps..."
               value={annContent}
               onChange={(e) => setAnnContent(e.target.value)}
-              rows={4}
+              rows={3}
               required
             />
 
@@ -456,6 +641,58 @@ export const AdminSettings: React.FC = () => {
               <span>Publish Live Announcement</span>
             </Button>
           </form>
+
+          {/* Active Announcements History */}
+          <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-ink-deep)' }}>
+              Active Broadcast Notices ({announcements.length})
+            </span>
+
+            {announcements.length === 0 ? (
+              <p style={{ fontSize: '12px', color: 'var(--color-steel)', fontStyle: 'italic', margin: 0 }}>
+                No active announcements published.
+              </p>
+            ) : (
+              announcements.map((ann) => (
+                <div
+                  key={ann.id}
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: 'var(--rounded-lg, 8px)',
+                    backgroundColor: 'var(--color-surface-soft, #f1f4f7)',
+                    border: '1px solid var(--color-hairline-soft, #dee3e9)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    gap: '12px',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-ink-deep)' }}>
+                      {ann.title}
+                    </span>
+                    <p style={{ fontSize: '12px', color: 'var(--color-steel)', margin: 0, whiteSpace: 'pre-line' }}>
+                      {ann.content}
+                    </p>
+                    <span style={{ fontSize: '11px', color: 'var(--color-stone)', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                      <Clock size={11} />
+                      {new Date(ann.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at {new Date(ann.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDeleteAnnouncement(ann.id)}
+                    style={{ color: '#dc2626', padding: '6px' }}
+                    title="Delete Announcement"
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
 

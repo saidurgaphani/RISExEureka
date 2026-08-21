@@ -117,7 +117,7 @@ export const Registration: React.FC = () => {
       <div className="reg-closed">
         <Clock size={48} />
         <h2>Registrations Closed</h2>
-        <p>The registration deadline of 20 August 2026 has passed.</p>
+        <p>The registration deadline of 23 August 2026 has passed, or registrations are currently closed.</p>
         <Button variant="primary" onClick={() => navigate('/')}>
           Back to Home
         </Button>

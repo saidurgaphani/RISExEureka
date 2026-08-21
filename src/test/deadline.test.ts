@@ -9,8 +9,8 @@ describe('Event Deadline Enforcement', () => {
   });
 
   it('correctly reports closed after the configured deadline', () => {
-    // 2026-10-01
-    const afterDeadline = new Date('2026-10-01T00:00:01+05:30');
+    // 2026-08-24 00:00:01 (after 23 Aug 23:59:59)
+    const afterDeadline = new Date('2026-08-24T00:00:01+05:30');
     expect(isRegistrationClosed(afterDeadline)).toBe(true);
   });
 

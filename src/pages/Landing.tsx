@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Users, Lightbulb,
   Copy, Check, Clock,
-  Shield, TrendingUp
+  Shield, TrendingUp, AlertCircle, Megaphone
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Accordion } from '../components/ui/Accordion';
@@ -15,6 +15,8 @@ import { EurekaHeroBrand } from '../components/ui/EurekaLogo';
 import FeatureSections from '../components/ui/feature-sections';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { EVENT_CONFIG } from '../config/event.config';
+import type { Event, Announcement } from '../lib/database.types';
 import './Landing.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,7 +28,39 @@ export const Landing: React.FC = () => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [teamStatus, setTeamStatus] = useState<'loading' | 'registered' | 'not_registered'>('loading');
+  const [eventData, setEventData] = useState<Event | null>(null);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const landingRef = useRef<HTMLDivElement>(null);
+
+  // Fetch Event Configuration & Announcements
+  useEffect(() => {
+    const fetchEventData = async () => {
+      try {
+        const [{ data: event }, { data: anns }] = await Promise.all([
+          supabase.from('events').select('*').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+          supabase.from('announcements').select('*').eq('is_published', true).order('created_at', { ascending: false }),
+        ]);
+
+        if (event) setEventData(event as unknown as Event);
+        if (anns) setAnnouncements(anns as unknown as Announcement[]);
+      } catch (err) {
+        console.error('Error loading landing page event details:', err);
+      }
+    };
+
+    fetchEventData();
+  }, []);
+
+  // Compute whether registrations are open
+  const isRegistrationOpen = (() => {
+    if (eventData) {
+      if (eventData.is_active === false) return false;
+      if (eventData.registration_deadline) {
+        return new Date().getTime() <= new Date(eventData.registration_deadline).getTime();
+      }
+    }
+    return new Date().getTime() <= new Date(EVENT_CONFIG.REGISTRATION_DEADLINE).getTime();
+  })();
 
   // GSAP ScrollTrigger & Timeline Animations
   useEffect(() => {
@@ -67,9 +101,9 @@ export const Landing: React.FC = () => {
         {
           y: 0,
           opacity: 1,
-          stagger: 0.12,
           duration: 0.7,
           ease: 'power3.out',
+          stagger: 0.12,
           scrollTrigger: {
             trigger: '#how-it-works',
             start: 'top 80%',
@@ -101,9 +135,9 @@ export const Landing: React.FC = () => {
         {
           y: 0,
           opacity: 1,
-          stagger: 0.1,
           duration: 0.65,
           ease: 'power3.out',
+          stagger: 0.1,
           scrollTrigger: {
             trigger: '#eligibility',
             start: 'top 80%',
@@ -117,7 +151,7 @@ export const Landing: React.FC = () => {
         '#nec-notice .nec-notice__content',
         { x: -25, opacity: 0 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
           duration: 0.75,
           ease: 'power3.out',
@@ -153,9 +187,9 @@ export const Landing: React.FC = () => {
         {
           y: 0,
           opacity: 1,
-          stagger: 0.14,
           duration: 0.7,
           ease: 'power3.out',
+          stagger: 0.14,
           scrollTrigger: {
             trigger: '.timeline',
             start: 'top 85%',
@@ -284,7 +318,7 @@ export const Landing: React.FC = () => {
     },
     {
       question: 'What is the registration deadline?',
-      answer: 'Registrations close on 20 August 2026. All team details and Eureka! verification must be submitted before this date.',
+      answer: 'Registrations close on 23 August 2026. All team details and Eureka! verification must be submitted before this date.',
     },
     {
       question: 'What happens after registration?',
@@ -298,31 +332,56 @@ export const Landing: React.FC = () => {
 
   const handleHeroAction = () => {
     if (!user) {
-      navigate('/signup');
+      if (!isRegistrationOpen) {
+        navigate('/login');
+      } else {
+        navigate('/signup');
+      }
       return;
     }
 
     if (teamStatus === 'registered') {
       navigate('/dashboard');
-    } else {
+    } else if (isRegistrationOpen) {
       navigate('/register');
+    } else {
+      navigate('/dashboard');
     }
   };
 
   const ctaButtonText = teamStatus === 'registered' 
-    ? 'View Team' 
-    : user 
-      ? 'Register Team' 
-      : 'Register Your Team';
+    ? 'View Application' 
+    : isRegistrationOpen
+      ? (user ? 'Register Team' : 'Register Your Team')
+      : (user ? 'View Dashboard' : 'Registrations Closed');
 
   return (
     <div className="landing" ref={landingRef}>
+      {/* Live Broadcast Notice Strip (if published) */}
+      {announcements.length > 0 && (
+        <div className="landing__announcement-strip">
+          <Megaphone size={16} />
+          <span>
+            <strong>Announcement:</strong> {announcements[0].title} — {announcements[0].content}
+          </span>
+        </div>
+      )}
+
       {/* Promo Banner */}
-      <div className="landing__banner">
+      <div className={`landing__banner ${!isRegistrationOpen ? 'landing__banner--closed' : ''}`}>
         <div className="container">
           <p className="landing__banner-text">
-            <Clock size={14} />
-            Registrations close <strong>20 August 2026</strong> — Apply now
+            {!isRegistrationOpen ? (
+              <>
+                <AlertCircle size={15} />
+                <span>Registrations Closed — Applications for RISExEureka! are now concluded.</span>
+              </>
+            ) : (
+              <>
+                <Clock size={14} />
+                <span>Registrations close <strong>23 August 2026</strong> — Apply now</span>
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -350,7 +409,7 @@ export const Landing: React.FC = () => {
               </div>
               <p className="hero__deadline">
                 <Clock size={14} />
-                Registrations close 20 August 2026
+                {isRegistrationOpen ? 'Registrations close 23 August 2026' : 'Registrations closed on 23 August 2026'}
               </p>
             </div>
           </div>
@@ -364,78 +423,73 @@ export const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* How It Works — Redesigned Interactive Pipeline */}
+      {/* How It Works — Interactive Pipeline */}
       <section className="landing__section landing__section--soft" id="how-it-works">
         <div className="container">
           <div className="section__header">
             <h2 className="section__title">How It Works</h2>
-            <p className="section__subtitle">A clear 4-stage pipeline from team registration to the competition stage</p>
+            <p className="section__subtitle">A streamlined, four-phase path from campus idea to validated startup.</p>
           </div>
-
           <div className="pipeline-grid">
-            {/* Step 1 */}
             <div className="pipeline-card">
               <div className="pipeline-card__header">
-                <div className="pipeline-card__step-badge">
-                  <span className="pipeline-card__step-num">01</span>
+                <span className="pipeline-card__phase">Phase 01</span>
+                <div className="pipeline-card__icon-wrap">
+                  <Lightbulb size={20} />
                 </div>
-                <span className="pipeline-card__pill">5-Min Application</span>
               </div>
-              <h3 className="pipeline-card__title">Register Your Team</h3>
+              <h3 className="pipeline-card__title">Eureka! Registration</h3>
               <p className="pipeline-card__desc">
-                Assemble your squad of up to 3 members. Complete the streamlined 5-step application with your startup overview.
+                Register on the official Eureka! portal with code <strong>NEC2685106</strong> to receive your unique Eureka! team ID.
               </p>
               <div className="pipeline-card__footer">
-                <span className="pipeline-card__bullet">• Team Leader + 2 Members</span>
-                <span className="pipeline-card__bullet">• Instant Autosave</span>
+                <span className="pipeline-card__bullet">• Free Entry</span>
+                <span className="pipeline-card__bullet">• Official E-Cell IITB</span>
               </div>
             </div>
 
-            {/* Step 2 */}
-            <div className="pipeline-card pipeline-card--highlight">
+            <div className="pipeline-card">
               <div className="pipeline-card__header">
-                <div className="pipeline-card__step-badge pipeline-card__step-badge--accent">
-                  <span className="pipeline-card__step-num">02</span>
+                <span className="pipeline-card__phase">Phase 02</span>
+                <div className="pipeline-card__icon-wrap">
+                  <Users size={20} />
                 </div>
-                <span className="pipeline-card__pill pipeline-card__pill--accent">Required Code</span>
               </div>
-              <h3 className="pipeline-card__title">Eureka! Verification</h3>
+              <h3 className="pipeline-card__title">Team Application</h3>
               <p className="pipeline-card__desc">
-                Register on the official Eureka! platform using referral ID <strong>NEC2685106</strong> to verify competition eligibility.
+                Submit team details, startup concept, target domain, and Eureka! verification proof through this portal.
               </p>
               <div className="pipeline-card__footer">
-                <span className="pipeline-card__bullet">• Mandatory Referral ID</span>
-                <span className="pipeline-card__bullet">• Verified Eligibility</span>
+                <span className="pipeline-card__bullet">• 1-3 Members</span>
+                <span className="pipeline-card__bullet">• Student Led</span>
               </div>
             </div>
 
-            {/* Step 3 */}
             <div className="pipeline-card">
               <div className="pipeline-card__header">
-                <div className="pipeline-card__step-badge">
-                  <span className="pipeline-card__step-num">03</span>
+                <span className="pipeline-card__phase">Phase 03</span>
+                <div className="pipeline-card__icon-wrap">
+                  <Shield size={20} />
                 </div>
-                <span className="pipeline-card__pill">Live Portal</span>
               </div>
-              <h3 className="pipeline-card__title">Get Pitch Slot</h3>
+              <h3 className="pipeline-card__title">Verification & Shortlist</h3>
               <p className="pipeline-card__desc">
-                Track status in your participant dashboard. Receive your designated pitch time, stage room, and presentation deck rules.
+                Admins verify your Eureka! ID. Top 20 qualifying teams receive an official pitch slot and jury schedule.
               </p>
               <div className="pipeline-card__footer">
-                <span className="pipeline-card__bullet">• Automated Scheduling</span>
-                <span className="pipeline-card__bullet">• Deck Upload Center</span>
+                <span className="pipeline-card__bullet">• Fast Track</span>
+                <span className="pipeline-card__bullet">• Guaranteed Review</span>
               </div>
             </div>
 
-            {/* Step 4 */}
             <div className="pipeline-card">
               <div className="pipeline-card__header">
-                <div className="pipeline-card__step-badge">
-                  <span className="pipeline-card__step-num">04</span>
+                <span className="pipeline-card__phase">Phase 04</span>
+                <div className="pipeline-card__icon-wrap">
+                  <TrendingUp size={20} />
                 </div>
-                <span className="pipeline-card__pill">Main Stage</span>
               </div>
-              <h3 className="pipeline-card__title">Pitch & Win</h3>
+              <h3 className="pipeline-card__title">Campus Pitch Day</h3>
               <p className="pipeline-card__desc">
                 Deliver your 5-minute live pitch to our expert jury panel. Receive real-time critique, mentor connections, and awards.
               </p>
@@ -485,9 +539,6 @@ export const Landing: React.FC = () => {
         <div className="container">
           <div className="nec-notice">
             <div className="nec-notice__content">
-              {/* <div style={{ backgroundColor: '#ffffff', padding: '16px 24px', borderRadius: '16px', display: 'inline-block', marginBottom: '20px' }}>
-                <EurekaHeroBrand />
-              </div> */}
               <h2 className="nec-notice__title">Official Competition Referral</h2>
               <p className="nec-notice__text">
                 All teams must complete their official Eureka! registration using
@@ -521,25 +572,25 @@ export const Landing: React.FC = () => {
             <div className="timeline__item">
               <div className="timeline__marker timeline__marker--active" />
               <div className="timeline__content">
-                <span className="timeline__date">20 AUG</span>
+                <span className="timeline__date">23 AUG</span>
                 <h3 className="timeline__label">Registration Deadline</h3>
-                <p className="timeline__desc">Complete your application and Eureka! verification</p>
+                <p className="timeline__desc">Complete your application and Eureka! verification before 23:59 IST</p>
               </div>
             </div>
             <div className="timeline__item">
               <div className="timeline__marker" />
               <div className="timeline__content">
-                <span className="timeline__date">TBA</span>
+                <span className="timeline__date">28 AUG</span>
                 <h3 className="timeline__label">Pitching Event</h3>
-                <p className="timeline__desc">Date configured by organizers</p>
+                <p className="timeline__desc">Campus competition & live jury evaluation</p>
               </div>
             </div>
             <div className="timeline__item">
               <div className="timeline__marker" />
               <div className="timeline__content">
-                <span className="timeline__date">TBA</span>
-                <h3 className="timeline__label">Results</h3>
-                <p className="timeline__desc">After jury evaluation</p>
+                <span className="timeline__date">29 AUG</span>
+                <h3 className="timeline__label">Results & Incubation</h3>
+                <p className="timeline__desc">Awards and incubation onboarding</p>
               </div>
             </div>
           </div>
@@ -551,6 +602,7 @@ export const Landing: React.FC = () => {
         <div className="container">
           <div className="section__header">
             <h2 className="section__title">Frequently Asked Questions</h2>
+            <p className="section__subtitle">Everything you need to know about participating in RISExEureka!</p>
           </div>
           <div className="faq__wrapper">
             <Accordion items={faqItems} />
@@ -562,15 +614,26 @@ export const Landing: React.FC = () => {
       <section className="landing__section landing__section--cta">
         <div className="container">
           <div className="final-cta">
-            <h2 className="final-cta__title">Have an idea worth building?</h2>
-            <p className="final-cta__subtitle">Take the stage.</p>
-            <ButtonWithIcon
+            <h2 className="final-cta__title">
+              {isRegistrationOpen ? 'Ready to Pitch Your Startup?' : 'Registrations Are Concluded'}
+            </h2>
+            <p className="final-cta__text">
+              {isRegistrationOpen
+                ? 'Join top innovators, showcase your prototype, and accelerate your entrepreneurial journey.'
+                : 'Thank you to all teams who registered! Registered teams can access their dashboard to track updates.'}
+            </p>
+            <Button
+              variant="buy-cta"
+              size="lg"
               onClick={handleHeroAction}
-              text={ctaButtonText}
-            />
+            >
+              {ctaButtonText}
+            </Button>
           </div>
         </div>
       </section>
     </div>
   );
 };
+
+export default Landing;
