@@ -612,13 +612,10 @@ export const Landing: React.FC = () => {
                 ? 'Join top innovators, showcase your prototype, and accelerate your entrepreneurial journey.'
                 : 'Thank you to all teams who registered! Registered teams can access their dashboard to track updates.'}
             </p>
-            <Button
-              variant="buy-cta"
-              size="lg"
+            <ButtonWithIcon
               onClick={handleHeroAction}
-            >
-              {ctaButtonText}
-            </Button>
+              text={ctaButtonText}
+            />
           </div>
         </div>
       </section>
