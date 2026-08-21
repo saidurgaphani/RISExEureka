@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   Star, CheckCircle, FileText,
   ExternalLink, Send
@@ -8,7 +8,9 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Textarea } from '../../components/ui/Textarea';
 import { supabase } from '../../lib/supabase';
+import { logger } from '../../lib/logger';
 import { useAuth } from '../../contexts/AuthContext';
+import { EVENT_CONFIG } from '../../config/event.config';
 import type { Team, StartupProfile, Score, PitchSlot } from '../../lib/database.types';
 import './JudgePortal.css';
 
@@ -18,16 +20,7 @@ interface EnrichedJudgeTeam extends Team {
   existingScore?: Score;
 }
 
-const CRITERIA = [
-  { key: 'problem_need', label: '1. Problem & Market Need', desc: 'Clarity and severity of problem faced by target customers' },
-  { key: 'innovation_usp', label: '2. Innovation & USP', desc: 'Distinctiveness, defensibility, and technological novelty' },
-  { key: 'solution', label: '3. Solution & Product Execution', desc: 'Efficacy, completeness of prototype/MVP, UX feasibility' },
-  { key: 'market_potential', label: '4. Market Opportunity & Size', desc: 'TAM/SAM/SOM growth potential and target customer reach' },
-  { key: 'business_model', label: '5. Business Model & Monetization', desc: 'Revenue streams, pricing strategy, customer acquisition' },
-  { key: 'feasibility', label: '6. Feasibility & Scalability', desc: 'Operational execution capability and unit economics' },
-  { key: 'pitch_quality', label: '7. Pitch Quality (2-Min)', desc: 'Storytelling, slide design, pacing, clarity, time management' },
-  { key: 'qa_score', label: '8. Q&A Defense (3-Min)', desc: 'Jury question handling, depth of industry knowledge, composure' },
-] as const;
+const CRITERIA = EVENT_CONFIG.RUBRIC;
 
 export const JudgePortal: React.FC = () => {
   const { user, appUser } = useAuth();
@@ -35,8 +28,7 @@ export const JudgePortal: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [teams, setTeams] = useState<EnrichedJudgeTeam[]>([]);
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
-
-  const currentJudgeId = appUser?.id || user?.uid;
+  const [judgeRecordId, setJudgeRecordId] = useState<string | null>(null);
 
   // Rubric scores (1 to 10 for each criteria)
   const [rubricScores, setRubricScores] = useState<Record<string, number>>({
@@ -56,46 +48,66 @@ export const JudgePortal: React.FC = () => {
   const [generalFeedback, setGeneralFeedback] = useState('');
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
-  const fetchJudgeTeams = async () => {
+  const fetchJudgeTeams = useCallback(async () => {
     setLoading(true);
     try {
-      // Fetch all shortlisted teams
+      // 1. Resolve judge record ID
+      const uid = appUser?.id || user?.uid;
+      let jId = judgeRecordId;
+
+      if (uid && !jId) {
+        const { data: judgeData } = await supabase
+          .from('judges')
+          .select('id')
+          .eq('user_id', uid)
+          .maybeSingle();
+
+        if (judgeData?.id) {
+          jId = judgeData.id;
+          setJudgeRecordId(judgeData.id);
+        }
+      }
+
+      // 2. Fetch all shortlisted and pitch-ready teams
       const { data: teamList } = await supabase
         .from('teams')
         .select('*')
         .in('application_status', ['shortlisted', 'pitch_completed', 'finalist', 'winner', 'verified']);
 
-      if (!teamList) {
+      if (!teamList || teamList.length === 0) {
         setTeams([]);
         return;
       }
 
-      const { data: profList } = await supabase.from('startup_profiles').select('*');
-      const { data: slotList } = await supabase.from('pitch_slots').select('*');
-      const { data: scoresList } = await supabase.from('scores').select('*');
+      const teamIds = teamList.map(t => t.id);
+
+      // Targeted fetching scoped to these team IDs
+      const [
+        { data: profList },
+        { data: slotList },
+        { data: scoresList },
+      ] = await Promise.all([
+        supabase.from('startup_profiles').select('*').in('team_id', teamIds),
+        supabase.from('pitch_slots').select('*').in('team_id', teamIds),
+        supabase.from('scores').select('*').in('team_id', teamIds),
+      ]);
 
       const profMap = new Map<string, StartupProfile>();
       profList?.forEach(p => {
         const item = p as unknown as StartupProfile;
-        if (item && item.team_id) {
-          profMap.set(item.team_id, item);
-        }
+        if (item && item.team_id) profMap.set(item.team_id, item);
       });
 
       const slotMap = new Map<string, PitchSlot>();
       slotList?.forEach(s => {
         const item = s as unknown as PitchSlot;
-        if (item && item.team_id) {
-          slotMap.set(item.team_id, item);
-        }
+        if (item && item.team_id) slotMap.set(item.team_id, item);
       });
 
       const scoreMap = new Map<string, Score>();
       scoresList?.forEach(sc => {
         const item = sc as unknown as Score;
-        if (item && item.team_id) {
-          scoreMap.set(item.team_id, item);
-        }
+        if (item && item.team_id) scoreMap.set(item.team_id, item);
       });
 
       const enriched: EnrichedJudgeTeam[] = (teamList as unknown as Team[]).map(t => ({
@@ -110,15 +122,15 @@ export const JudgePortal: React.FC = () => {
         setSelectedTeamId(enriched[0].id);
       }
     } catch (err) {
-      console.error('Error loading judge portal:', err);
+      logger.error('Error loading judge portal:', err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [appUser?.id, user?.uid, judgeRecordId, selectedTeamId]);
 
   useEffect(() => {
     fetchJudgeTeams();
-  }, []);
+  }, [fetchJudgeTeams]);
 
   const currentTeam = teams.find(t => t.id === selectedTeamId);
 
@@ -135,49 +147,35 @@ export const JudgePortal: React.FC = () => {
     setSubmittedSuccess(false);
 
     try {
-      // 1. Save / Upsert score
-      const { error: scoreErr } = await supabase
-        .from('scores')
-        .upsert({
-          team_id: selectedTeamId,
-          judge_id: currentJudgeId,
-          problem_need: rubricScores.problem_need,
-          innovation_usp: rubricScores.innovation_usp,
-          solution: rubricScores.solution,
-          market_potential: rubricScores.market_potential,
-          business_model: rubricScores.business_model,
-          feasibility: rubricScores.feasibility,
-          pitch_quality: rubricScores.pitch_quality,
-          qa_score: rubricScores.qa_score,
-          total_score: totalScore,
-          submitted_at: new Date().toISOString(),
-        }, { onConflict: 'judge_id,team_id' });
+      // Execute Atomic Jury Scoring RPC (Identity strictly resolved server-side from session)
+      const { data: rpcRes, error: rpcErr } = await supabase.rpc('judge_submit_evaluation', {
+        p_team_id: selectedTeamId,
+        p_problem_need: rubricScores.problem_need,
+        p_innovation_usp: rubricScores.innovation_usp,
+        p_solution: rubricScores.solution,
+        p_market_potential: rubricScores.market_potential,
+        p_business_model: rubricScores.business_model,
+        p_feasibility: rubricScores.feasibility,
+        p_pitch_quality: rubricScores.pitch_quality,
+        p_qa_score: rubricScores.qa_score,
+        p_strengths: strengths.trim() || null,
+        p_improvements: improvements.trim() || null,
+        p_general_feedback: generalFeedback.trim() || null,
+      });
 
-      if (scoreErr) throw scoreErr;
-
-      // 2. Save Feedback
-      if (strengths.trim() || improvements.trim() || generalFeedback.trim()) {
-        await supabase.from('feedback').insert({
-          team_id: selectedTeamId,
-          judge_id: currentJudgeId,
-          strengths: strengths.trim() || null,
-          areas_for_improvement: improvements.trim() || null,
-          general_feedback: generalFeedback.trim() || null,
-        });
+      if (rpcErr) throw rpcErr;
+      if (rpcRes && (rpcRes as { success?: boolean }).success === false) {
+        throw new Error((rpcRes as { error?: string }).error || 'Score submission failed on server.');
       }
 
-      // 3. Mark pitch completed
-      await supabase
-        .from('teams')
-        .update({ application_status: 'pitch_completed' })
-        .eq('id', selectedTeamId);
-
       setSubmittedSuccess(true);
+      logger.track('judge_score_submitted', { teamId: selectedTeamId, totalScore });
       setTimeout(() => setSubmittedSuccess(false), 3000);
       fetchJudgeTeams();
     } catch (err) {
-      console.error('Error submitting score:', err);
-      alert('Failed to submit evaluation.');
+      logger.error('Error submitting score:', err);
+      const msg = err instanceof Error ? err.message : 'Failed to submit evaluation. Please check your connection and try again.';
+      alert(msg);
     } finally {
       setSubmitting(false);
     }
@@ -198,125 +196,142 @@ export const JudgePortal: React.FC = () => {
         {/* Header */}
         <div className="judge-header">
           <div>
-            <span className="judge-badge">Official Jury Evaluation</span>
-            <h1 className="judge-title">RISExEureka! Pitch Scoring Portal</h1>
-            <p className="judge-subtitle">
-              Evaluate campus finalists: 2-minute pitch + 3-minute jury Q&A. 80-point evaluation rubric.
+            <div className="judge-header__badge">
+              <Star size={14} />
+              <span>Official Pitch Evaluation Portal</span>
+            </div>
+            <h1 className="judge-header__title">Jury Scoring Console</h1>
+            <p className="judge-header__subtitle">
+              Evaluate startup pitches based on 8 standardized 10-point criteria (80 points total)
             </p>
-          </div>
-          <div className="judge-live-timer-box">
-            <span className="timer-label">Format Constraint</span>
-            <span className="timer-val">2m Pitch • 3m Q&A</span>
           </div>
         </div>
 
-        <div className="judge-layout-grid">
-          {/* Left Column: Team Selection Queue */}
-          <div className="judge-queue-col">
-            <Card variant="feature" className="judge-queue-card">
-              <h2 className="judge-queue-title">Pitch Queue ({teams.length})</h2>
-              <div className="judge-teams-list">
-                {teams.length === 0 ? (
-                  <p className="no-teams-text">No shortlisted teams available.</p>
-                ) : (
-                  teams.map(t => {
-                    const isSelected = t.id === selectedTeamId;
-                    const hasScored = !!t.existingScore || t.application_status === 'pitch_completed';
+        {submittedSuccess && (
+          <div className="judge-success-banner animate-fade-in-up">
+            <CheckCircle size={20} />
+            <span>Evaluation submitted successfully for {currentTeam?.team_name}!</span>
+          </div>
+        )}
 
-                    return (
-                      <div
-                        key={t.id}
-                        className={`judge-team-card ${isSelected ? 'judge-team-card--selected' : ''}`}
-                        onClick={() => setSelectedTeamId(t.id)}
-                      >
-                        <div className="judge-team-card__top">
-                          <span className="judge-team-reg">{t.registration_id || 'SHORTLIST'}</span>
-                          {hasScored && <Badge variant="success">Scored</Badge>}
-                        </div>
-                        <h3 className="judge-team-name">{t.team_name}</h3>
-                        <p className="judge-team-meta">
-                          {t.startup_stage.toUpperCase()} • {t.startup_domain.replace('_', ' ')}
-                        </p>
+        <div className="judge-layout">
+          {/* Left Sidebar: Team List */}
+          <div className="judge-sidebar">
+            <Card className="judge-teams-card">
+              <h2 className="judge-teams-card__title">Pitch Roster ({teams.length})</h2>
+
+              <div className="judge-teams-list">
+                {teams.map((t) => {
+                  const isSelected = t.id === selectedTeamId;
+                  const hasScore = Boolean(t.existingScore);
+
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`judge-team-item ${isSelected ? 'judge-team-item--active' : ''}`}
+                      onClick={() => setSelectedTeamId(t.id)}
+                    >
+                      <div className="judge-team-item__top">
+                        <span className="judge-team-item__name">{t.team_name}</span>
+                        {hasScore && (
+                          <Badge variant="success">
+                            Scored ({t.existingScore?.total_score} pts)
+                          </Badge>
+                        )}
                       </div>
-                    );
-                  })
-                )}
+                      <div className="judge-team-item__sub">
+                        <span>{t.startup_domain?.replace('_', ' ')}</span>
+                        <span>•</span>
+                        <span>{t.startup_stage}</span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </Card>
           </div>
 
-          {/* Right Column: Scoring Form & Pitch Profile */}
-          <div className="judge-eval-col">
+          {/* Right Area: Evaluation Console */}
+          <div className="judge-main">
             {currentTeam ? (
               <form onSubmit={handleSubmitScore} className="judge-eval-form">
-                {/* Team Pitch Summary Card */}
-                <Card variant="feature" className="judge-profile-card">
-                  <div className="judge-profile-header">
+                {/* Team Info Card */}
+                <Card className="judge-team-info-card">
+                  <div className="judge-team-info-header">
                     <div>
-                      <span className="profile-reg-code">{currentTeam.registration_id}</span>
-                      <h2 className="profile-team-title">{currentTeam.team_name}</h2>
+                      <h2 className="judge-team-info-title">{currentTeam.team_name}</h2>
+                      <div className="judge-team-info-meta">
+                        <span>Domain: <strong>{currentTeam.startup_domain?.replace('_', ' ')}</strong></span>
+                        <span>•</span>
+                        <span>Stage: <strong>{currentTeam.startup_stage}</strong></span>
+                        <span>•</span>
+                        <span>Reg ID: <strong>{currentTeam.registration_id || 'N/A'}</strong></span>
+                      </div>
                     </div>
+
                     {currentTeam.profile?.pitch_deck_url && (
                       <a
                         href={currentTeam.profile.pitch_deck_url}
                         target="_blank"
-                        rel="noreferrer"
-                        className="pitch-deck-btn"
+                        rel="noopener noreferrer"
+                        className="judge-deck-btn"
                       >
-                        <FileText size={16} /> Open Pitch Deck <ExternalLink size={14} />
+                        <FileText size={16} />
+                        <span>View Pitch Deck</span>
+                        <ExternalLink size={14} />
                       </a>
                     )}
                   </div>
 
-                  <div className="judge-profile-blocks">
-                    <div className="profile-brief-block">
-                      <strong>Problem:</strong>
-                      <p>{currentTeam.profile?.problem_statement || '—'}</p>
+                  {/* Problem & Solution Quick Read */}
+                  <div className="judge-summary-grid">
+                    <div className="judge-summary-box">
+                      <span className="judge-summary-label">Problem Statement</span>
+                      <p className="judge-summary-text">
+                        {currentTeam.profile?.problem_statement || 'No description provided.'}
+                      </p>
                     </div>
-                    <div className="profile-brief-block">
-                      <strong>Solution:</strong>
-                      <p>{currentTeam.profile?.solution || '—'}</p>
-                    </div>
-                    <div className="profile-brief-block">
-                      <strong>USP / Innovation:</strong>
-                      <p>{currentTeam.profile?.usp_innovation || '—'}</p>
+                    <div className="judge-summary-box">
+                      <span className="judge-summary-label">Proposed Solution</span>
+                      <p className="judge-summary-text">
+                        {currentTeam.profile?.solution || 'No description provided.'}
+                      </p>
                     </div>
                   </div>
                 </Card>
 
-                {/* Score Rubrics (1-10 per criteria) */}
-                <Card variant="feature" className="judge-rubric-card">
-                  <div className="rubric-header-row">
-                    <h2 className="rubric-section-title">Evaluation Rubric (80 Points Max)</h2>
-                    <div className="total-score-badge">
-                      <Star size={16} />
-                      <span>Total: <strong>{totalScore}</strong> / 80</span>
+                {/* Rubric Criteria Grid */}
+                <Card className="judge-rubric-card">
+                  <div className="judge-rubric-header">
+                    <h3 className="judge-rubric-title">Scoring Criteria (1 - 10)</h3>
+                    <div className="judge-total-pill">
+                      <span>Total Score: </span>
+                      <strong>{totalScore} / {EVENT_CONFIG.MAX_TOTAL_SCORE}</strong>
                     </div>
                   </div>
 
-                  <div className="rubric-criteria-list">
-                    {CRITERIA.map(c => {
-                      const val = rubricScores[c.key] || 7;
+                  <div className="judge-criteria-list">
+                    {CRITERIA.map((crit) => {
+                      const val = rubricScores[crit.key] || 7;
+
                       return (
-                        <div key={c.key} className="criteria-item">
-                          <div className="criteria-info">
-                            <h3 className="criteria-label">{c.label}</h3>
-                            <p className="criteria-desc">{c.desc}</p>
+                        <div key={crit.key} className="judge-criterion-row">
+                          <div className="judge-criterion-info">
+                            <span className="judge-criterion-label">{crit.label}</span>
+                            <span className="judge-criterion-desc">{crit.desc}</span>
                           </div>
-                          <div className="criteria-score-selector">
-                            <div className="score-number-pills">
-                              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
-                                <button
-                                  type="button"
-                                  key={n}
-                                  className={`score-pill ${val === n ? 'score-pill--active' : ''}`}
-                                  onClick={() => handleScoreChange(c.key, n)}
-                                >
-                                  {n}
-                                </button>
-                              ))}
-                            </div>
-                            <span className="current-crit-score">{val} / 10</span>
+
+                          <div className="judge-slider-wrap">
+                            <input
+                              type="range"
+                              min="1"
+                              max="10"
+                              value={val}
+                              onChange={(e) => handleScoreChange(crit.key, parseInt(e.target.value))}
+                              className="judge-slider"
+                            />
+                            <span className="judge-slider-val">{val}</span>
                           </div>
                         </div>
                       );
@@ -325,54 +340,54 @@ export const JudgePortal: React.FC = () => {
                 </Card>
 
                 {/* Qualitative Feedback */}
-                <Card variant="feature" className="judge-feedback-card">
-                  <h2 className="rubric-section-title">Qualitative Feedback for Founders</h2>
-                  <div className="feedback-inputs-stack">
+                <Card className="judge-feedback-card">
+                  <h3 className="judge-feedback-title">Qualitative Feedback for Founders</h3>
+
+                  <div className="judge-feedback-fields">
                     <Textarea
-                      label="Key Strengths & High Points"
-                      placeholder="What impressed you most about the team or startup?"
+                      label="Key Strengths & Highlights"
+                      placeholder="What impressed you the most about the solution or pitch?"
                       value={strengths}
                       onChange={(e) => setStrengths(e.target.value)}
-                      rows={3}
                     />
+
                     <Textarea
-                      label="Areas for Improvement & Recommendations"
-                      placeholder="Constructive feedback to help founders refine their strategy..."
+                      label="Areas for Improvement / Pivot Advice"
+                      placeholder="What risks, blind spots, or growth bottlenecks should the team address?"
                       value={improvements}
                       onChange={(e) => setImprovements(e.target.value)}
-                      rows={3}
                     />
+
                     <Textarea
-                      label="General Comments"
-                      placeholder="Additional notes or closing remarks..."
+                      label="General Encouragement / Notes"
+                      placeholder="Any concluding remarks or contact offers..."
                       value={generalFeedback}
                       onChange={(e) => setGeneralFeedback(e.target.value)}
-                      rows={2}
                     />
                   </div>
                 </Card>
 
-                {submittedSuccess && (
-                  <div className="judge-success-alert animate-fade-in-up">
-                    <CheckCircle size={18} /> Evaluation & Feedback recorded successfully!
+                {/* Submit Bar */}
+                <div className="judge-submit-bar">
+                  <div className="judge-submit-total">
+                    <span>Grand Total:</span>
+                    <strong>{totalScore} / {EVENT_CONFIG.MAX_TOTAL_SCORE} Points</strong>
                   </div>
-                )}
 
-                {/* Submit Row */}
-                <div className="judge-submit-row">
                   <Button
                     type="submit"
-                    variant="buy-cta"
+                    variant="primary"
+                    size="lg"
                     loading={submitting}
-                    icon={<Send size={16} />}
                   >
-                    Submit Jury Evaluation ({totalScore}/80)
+                    <Send size={16} />
+                    <span>Submit Official Evaluation</span>
                   </Button>
                 </div>
               </form>
             ) : (
-              <div className="no-team-selected">
-                Select a team from the queue to start scoring.
+              <div className="judge-empty-state">
+                <p>No teams available in the pitching queue.</p>
               </div>
             )}
           </div>

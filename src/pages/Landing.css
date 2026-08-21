@@ -143,9 +143,16 @@
 .hero__actions {
   display: flex;
   justify-content: center;
-  gap: var(--spacing-md);
+  align-items: center;
+  gap: 16px;
   margin-bottom: var(--spacing-lg);
   flex-wrap: wrap;
+}
+
+.hero__actions .btn {
+  padding: 12px 28px;
+  min-height: 48px;
+  font-size: 15px;
 }
 
 .hero__deadline {
@@ -508,8 +515,18 @@
 }
 
 .nec-notice__id-box .btn--secondary {
-  border-color: var(--color-canvas);
-  color: var(--color-canvas);
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+  padding: 10px 24px;
+  min-height: 42px;
+  font-weight: 700;
+  gap: 8px;
+}
+
+.nec-notice__id-box .btn--secondary:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: #ffffff;
 }
 
 /* Timeline */

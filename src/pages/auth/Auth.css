@@ -65,6 +65,14 @@
   gap: var(--spacing-base);
 }
 
+.auth-form .btn {
+  margin-top: 8px;
+  min-height: 46px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .auth-error {
   display: flex;
   align-items: center;

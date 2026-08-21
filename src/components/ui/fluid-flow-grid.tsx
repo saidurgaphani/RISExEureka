@@ -21,8 +21,11 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
         let animationFrameId: number;
         let width = 0;
         let height = 0;
+        let isVisible = true;
 
-        // Position state — starts in center or neutral, not top-left
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Position state
         let posX = -9999;
         let posY = -9999;
         let targetX = -9999;
@@ -47,10 +50,8 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
             const relX = clientX - rect.left;
             const relY = clientY - rect.top;
 
-            // Check if cursor is within container bounds
             if (relX >= 0 && relX <= width && relY >= 0 && relY <= height) {
                 if (!isHovered) {
-                    // Smooth pickup without jumping from past coords
                     posX = relX;
                     posY = relY;
                 }
@@ -58,7 +59,6 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
                 targetY = relY;
                 isHovered = true;
             } else {
-                // Out of bounds: keep target at the last known exit point and fade intensity
                 isHovered = false;
             }
         };
@@ -78,49 +78,49 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
         };
 
         handleResize();
-        const resizeObserver = new ResizeObserver(() => handleResize());
+
+        const resizeObserver = new ResizeObserver(handleResize);
         resizeObserver.observe(container);
 
         window.addEventListener('resize', handleResize);
         window.addEventListener('mousemove', handleMouseMove, { passive: true });
         container.addEventListener('touchmove', handleTouchMove, { passive: true });
-        container.addEventListener('touchend', handlePointerLeave);
+        container.addEventListener('touchend', handlePointerLeave, { passive: true });
         document.addEventListener('mouseleave', handlePointerLeave);
 
+        // Pause animation when scrolled off-screen
+        const intersectionObserver = new IntersectionObserver(
+            ([entry]) => {
+                isVisible = entry.isIntersecting;
+            },
+            { threshold: 0.05 }
+        );
+        intersectionObserver.observe(container);
+
         let time = 0;
+        const spacing = 28;
 
-        const render = () => {
-            time += 0.002;
+        const drawFrame = () => {
+            ctx.clearRect(0, 0, width, height);
 
-            // Smooth interpolation toward target
-            if (isHovered || hoverIntensity > 0.001) {
-                posX += (targetX - posX) * 0.05;
-                posY += (targetY - posY) * 0.05;
+            if (!prefersReducedMotion) {
+                if (isHovered) {
+                    hoverIntensity += (1 - hoverIntensity) * 0.12;
+                    posX += (targetX - posX) * 0.14;
+                    posY += (targetY - posY) * 0.14;
+                } else {
+                    hoverIntensity += (0 - hoverIntensity) * 0.08;
+                }
             }
 
-            // Smoothly fade intensity to 0 when cursor exits, or to 1 when hovered
-            hoverIntensity += ((isHovered ? 1 : 0) - hoverIntensity) * 0.05;
-
-            // Clean white background
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, width, height);
-
-            const spacing = 32;
-            const cols = Math.ceil(width / spacing) + 1;
-            const rows = Math.ceil(height / spacing) + 1;
-
-            for (let i = 0; i < cols; i++) {
-                for (let j = 0; j < rows; j++) {
-                    const x = i * spacing;
-                    const y = j * spacing;
-
-                    // Gentle, natural fluid turbulence angle
-                    let angle = Math.sin(x * 0.0025 + time) + Math.cos(y * 0.0025 + time);
+            for (let x = spacing / 2; x < width; x += spacing) {
+                for (let y = spacing / 2; y < height; y += spacing) {
+                    let angle = Math.sin(x * 0.005 + time) * Math.cos(y * 0.005 + time) * Math.PI;
 
                     let isNear = false;
                     let force = 0;
 
-                    if (hoverIntensity > 0.005) {
+                    if (!prefersReducedMotion && hoverIntensity > 0.005) {
                         const dx = posX - x;
                         const dy = posY - y;
                         const dist = Math.sqrt(dx * dx + dy * dy);
@@ -137,7 +137,6 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
                     const x2 = x + Math.cos(angle) * lineLen;
                     const y2 = y + Math.sin(angle) * lineLen;
 
-                    // Base color: refined charcoal; Near cursor: interactive focus
                     if (isNear && force > 0.02) {
                         const alpha = (0.42 + force * 0.45);
                         ctx.strokeStyle = `rgba(10, 19, 23, ${alpha})`;
@@ -154,15 +153,29 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
                     ctx.stroke();
                 }
             }
-
-            animationFrameId = requestAnimationFrame(render);
         };
 
-        render();
+        const render = () => {
+            if (isVisible) {
+                time += 0.012;
+                drawFrame();
+            }
+
+            if (!prefersReducedMotion) {
+                animationFrameId = requestAnimationFrame(render);
+            }
+        };
+
+        if (prefersReducedMotion) {
+            drawFrame();
+        } else {
+            render();
+        }
 
         return () => {
             cancelAnimationFrame(animationFrameId);
             resizeObserver.disconnect();
+            intersectionObserver.disconnect();
             window.removeEventListener('resize', handleResize);
             window.removeEventListener('mousemove', handleMouseMove);
             container.removeEventListener('touchmove', handleTouchMove);
@@ -178,9 +191,8 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
             style={{
                 position: 'relative',
                 width: '100%',
+                height: height || '100%',
                 overflow: 'hidden',
-                backgroundColor: '#ffffff',
-                ...(height ? { minHeight: height, height } : {}),
             }}
         >
             <canvas
@@ -191,37 +203,13 @@ export default function FluidFlowGrid({ children, className = '', height }: Flui
                     left: 0,
                     width: '100%',
                     height: '100%',
-                    display: 'block',
                     pointerEvents: 'none',
                     zIndex: 0,
                 }}
             />
-
-            {children ? (
-                <div style={{ position: 'relative', zIndex: 1, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                    {children}
-                </div>
-            ) : (
-                <div style={{
-                    position: 'relative',
-                    zIndex: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minHeight: '100vh',
-                    textAlign: 'center',
-                    padding: '0 1rem',
-                    color: 'var(--color-ink-deep, #0a1317)',
-                }}>
-                    <h1 style={{ fontSize: '4rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-2px' }}>
-                        CURRENT
-                    </h1>
-                    <p style={{ marginTop: '1rem', fontSize: '0.875rem', maxWidth: '32rem', color: '#5b6b7a' }}>
-                        Smooth directional flow field rendered in matte black and light grey tones.
-                    </p>
-                </div>
-            )}
+            <div style={{ position: 'relative', zIndex: 1, height: '100%' }}>
+                {children}
+            </div>
         </div>
     );
 }

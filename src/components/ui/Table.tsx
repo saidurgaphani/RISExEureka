@@ -1,12 +1,14 @@
 import React from 'react';
 import './Table.css';
 
-interface Column<T> {
+export interface Column<T> {
   key: string;
-  header: string;
+  header: string | React.ReactNode;
   render?: (row: T) => React.ReactNode;
   sortable?: boolean;
   width?: string;
+  preventRowClick?: boolean;
+  onCellClick?: (row: T, e: React.MouseEvent) => void;
 }
 
 interface TableProps<T> {
@@ -60,8 +62,10 @@ export function Table<T extends Record<string, unknown>>({
           {loading ? (
             <tr>
               <td colSpan={columns.length} className="data-table__loading">
-                <div className="data-table__spinner" />
-                Loading...
+                <div className="data-table__loading-inner">
+                  <div className="data-table__spinner" />
+                  <span>Loading data...</span>
+                </div>
               </td>
             </tr>
           ) : data.length === 0 ? (
@@ -78,7 +82,15 @@ export function Table<T extends Record<string, unknown>>({
                 onClick={() => onRowClick?.(row)}
               >
                 {columns.map((col) => (
-                  <td key={col.key}>
+                  <td
+                    key={col.key}
+                    onClick={(e) => {
+                      if (col.preventRowClick || col.onCellClick) {
+                        e.stopPropagation();
+                        col.onCellClick?.(row, e);
+                      }
+                    }}
+                  >
                     {col.render ? col.render(row) : String(row[col.key] ?? '')}
                   </td>
                 ))}

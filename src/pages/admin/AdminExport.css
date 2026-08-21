@@ -1,68 +1,113 @@
-/* Admin Export Styles */
+/* =============================================================================
+   Admin Export Center Styles
+   Implements DOC/DESIGN.md design system, cards, typography & responsive layouts
+   ============================================================================= */
 
-.admin-export-page {
-  padding: var(--spacing-xxl) 0 var(--spacing-section);
-  min-height: calc(100vh - var(--nav-height));
-  background-color: var(--color-surface-soft);
+.admin-export-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxl, 32px);
 }
 
 .export-success-banner {
-  background-color: rgba(30, 168, 62, 0.1);
-  border: 1px solid rgba(30, 168, 62, 0.3);
-  color: var(--color-success);
-  padding: var(--spacing-md) var(--spacing-xl);
-  border-radius: var(--rounded-xl);
-  font-weight: var(--font-weight-body-md-bold);
-  margin-bottom: var(--spacing-xxl);
-  text-align: center;
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  padding: 14px 20px;
+  border-radius: var(--rounded-xl, 16px);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .export-cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-xl);
-}
-
-@media (max-width: 992px) {
-  .export-cards-grid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: var(--spacing-xl, 24px);
 }
 
 .export-card {
-  background-color: var(--color-canvas);
+  background-color: var(--color-canvas, #ffffff);
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  border-radius: var(--rounded-xl, 16px);
+  padding: var(--spacing-xl, 24px);
   display: flex;
   flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.export-card__icon-wrapper {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--rounded-xl);
-  background-color: var(--color-surface-soft);
+.export-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary, #0064e0);
+  box-shadow: 0 4px 16px rgba(0, 100, 224, 0.08);
+}
+
+.export-card__icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--rounded-xl, 16px);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: var(--spacing-lg);
+  flex-shrink: 0;
+}
+
+.export-card__icon-wrap--blue {
+  background-color: #eff6ff;
+  color: #0064e0;
+}
+
+.export-card__icon-wrap--green {
+  background-color: #f0fdf4;
+  color: #16a34a;
+}
+
+.export-card__icon-wrap--amber {
+  background-color: #fffbeb;
+  color: #d97706;
+}
+
+.export-card__icon-wrap--purple {
+  background-color: #faf5ff;
+  color: #9333ea;
+}
+
+.export-card__icon-wrap--teal {
+  background-color: #f0fdfa;
+  color: #0d9488;
 }
 
 .export-card__title {
-  font-size: var(--font-size-subtitle-lg);
-  font-weight: var(--font-weight-subtitle-lg);
-  color: var(--color-ink-deep);
-  margin-bottom: var(--spacing-xs);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--color-ink-deep, #0a1317);
+  margin: 0;
+  letter-spacing: -0.2px;
 }
 
 .export-card__desc {
-  font-size: var(--font-size-body-sm);
-  color: var(--color-steel);
-  line-height: 1.5;
-  margin-bottom: var(--spacing-xl);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-steel, #5d6c7b);
+  margin: 0;
   flex: 1;
 }
 
 .export-card__actions {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-hairline-soft, #dee3e9);
+}
+
+@media (max-width: 640px) {
+  .export-cards-grid {
+    grid-template-columns: 1fr;
+  }
 }

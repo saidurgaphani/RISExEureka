@@ -1,9 +1,14 @@
-/* Admin Team Detail Styles */
+/* =============================================================================
+   Admin Team Detail Styles
+   Implements DOC/DESIGN.md design system, cards, typography & responsive layouts
+   ============================================================================= */
 
-.admin-team-detail-page {
-  padding: var(--spacing-xxl) 0 var(--spacing-section);
-  min-height: calc(100vh - var(--nav-height));
-  background-color: var(--color-surface-soft);
+.admin-team-detail-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl, 24px);
 }
 
 .admin-team-loading {
@@ -11,259 +16,336 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
-  gap: var(--spacing-base);
-  color: var(--color-steel);
+  min-height: 50vh;
+  gap: 16px;
+  color: var(--color-steel, #5d6c7b);
 }
 
-.admin-detail-header {
-  margin-bottom: var(--spacing-xxl);
-}
-
-.back-link {
-  margin-bottom: var(--spacing-md);
-}
-
-.detail-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.detail-meta-tags {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xs);
-}
-
-.detail-reg-id {
-  font-family: monospace;
-  font-weight: bold;
-  color: var(--color-primary);
-  font-size: var(--font-size-subtitle-md);
-}
-
-.detail-team-name {
-  font-size: var(--font-size-heading-lg);
-  font-weight: var(--font-weight-heading-lg);
-  color: var(--color-ink-deep);
-}
-
-.detail-team-sub {
-  font-size: var(--font-size-body-sm);
-  color: var(--color-steel);
-  margin-top: 2px;
-}
-
-/* 2-Column Grid */
-.admin-detail-grid {
-  display: grid;
-  grid-template-columns: 1.6fr 1.1fr;
-  gap: var(--spacing-xxl);
-}
-
-@media (max-width: 992px) {
-  .admin-detail-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.admin-detail-dossier,
-.admin-detail-ops {
+/* -------------------------------------------------------------------------
+   Detail Header & Identity Banner
+   ------------------------------------------------------------------------- */
+.admin-team-header {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xl);
+  gap: 16px;
 }
 
-/* Dossier Card */
+.admin-team-header__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-team-header__main-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  background-color: var(--color-canvas, #ffffff);
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  border-radius: var(--rounded-xl, 16px);
+  padding: 24px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+  flex-wrap: wrap;
+}
+
+.admin-team-header__info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-team-header__meta-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-team-header__reg-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--color-primary, #0064e0);
+  background-color: #eff6ff;
+  padding: 4px 10px;
+  border-radius: var(--rounded-lg, 8px);
+  border: 1px solid #bfdbfe;
+}
+
+.admin-team-header__title {
+  font-size: var(--font-size-heading-lg, 32px);
+  font-weight: 800;
+  color: var(--color-ink-deep, #0a1317);
+  letter-spacing: -0.4px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.admin-team-header__subtitle {
+  font-size: 14px;
+  color: var(--color-steel, #5d6c7b);
+  margin: 0;
+}
+
+.admin-team-header__status-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* -------------------------------------------------------------------------
+   2-Column Layout Grid
+   ------------------------------------------------------------------------- */
+.admin-detail-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: var(--spacing-xl, 24px);
+  align-items: start;
+}
+
+.admin-detail-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl, 24px);
+}
+
+/* -------------------------------------------------------------------------
+   Dossier Cards
+   ------------------------------------------------------------------------- */
 .dossier-card {
-  background-color: var(--color-canvas);
+  background-color: var(--color-canvas, #ffffff);
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  border-radius: var(--rounded-xl, 16px);
+  padding: var(--spacing-xl, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.dossier-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-hairline-soft, #dee3e9);
+}
+
+.dossier-card__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .dossier-card__title {
-  font-size: var(--font-size-subtitle-lg);
-  font-weight: var(--font-weight-subtitle-lg);
-  color: var(--color-ink-deep);
-  margin-bottom: var(--spacing-lg);
-  padding-bottom: var(--spacing-sm);
-  border-bottom: 1px solid var(--color-hairline-soft);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-ink-deep, #0a1317);
+  margin: 0;
 }
 
+/* Key-Value Data Grid */
 .dossier-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-lg);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
 }
 
-@media (max-width: 600px) {
-  .dossier-grid {
-    grid-template-columns: 1fr;
-  }
+.dossier-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .dossier-label {
-  font-size: var(--font-size-caption);
-  color: var(--color-steel);
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  display: block;
-  margin-bottom: 4px;
+  color: var(--color-steel, #5d6c7b);
 }
 
 .dossier-val {
-  font-size: var(--font-size-body-md-bold);
-  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink, #1c1e21);
+  word-break: break-word;
 }
 
-/* Dossier Members */
-.dossier-members {
+/* Team Members List */
+.dossier-members-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: 12px;
 }
 
-.dossier-member-box {
-  background-color: var(--color-surface-soft);
-  padding: var(--spacing-lg);
-  border-radius: var(--rounded-lg);
-}
-
-.dossier-member-header {
+.dossier-member-card {
+  background-color: var(--color-surface-soft, #f1f4f7);
+  border-radius: var(--rounded-lg, 8px);
+  padding: 14px 16px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-sm);
-}
-
-.dossier-member-details {
-  display: flex;
+  gap: 12px;
   flex-wrap: wrap;
-  gap: var(--spacing-md) var(--spacing-xl);
-  font-size: var(--font-size-body-sm);
-  color: var(--color-charcoal);
 }
 
-.dossier-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-/* Dossier Pitch Stack */
-.dossier-stack {
+.dossier-member-info {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: 2px;
 }
 
-.dossier-block {
+.dossier-member-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-ink-deep, #0a1317);
+}
+
+.dossier-member-meta {
+  font-size: 12px;
+  color: var(--color-steel, #5d6c7b);
+}
+
+/* Narrative Fields */
+.dossier-narrative-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
 }
 
-.dossier-block p {
-  font-size: var(--font-size-body-sm);
-  color: var(--color-charcoal);
+.dossier-narrative-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dossier-narrative-text {
+  font-size: 14px;
   line-height: 1.6;
-  white-space: pre-line;
+  color: var(--color-charcoal, #444950);
+  background-color: var(--color-surface-soft, #f1f4f7);
+  padding: 12px 14px;
+  border-radius: var(--rounded-lg, 8px);
+  margin: 0;
+  white-space: pre-wrap;
 }
 
+/* Links & Attachments Row */
 .dossier-links-row {
   display: flex;
-  gap: var(--spacing-md);
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
-  padding-top: var(--spacing-md);
-  border-top: 1px dashed var(--color-hairline);
+  padding-top: 8px;
 }
 
-.dossier-pill-link {
+.dossier-link-button {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: 6px 14px;
-  border-radius: var(--rounded-full);
-  background-color: var(--color-surface-soft);
-  color: var(--color-primary);
-  font-size: var(--font-size-body-sm-bold);
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--rounded-full, 100px);
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: var(--color-primary, #0064e0);
+  font-size: 13px;
+  font-weight: 700;
   text-decoration: none;
-  border: 1px solid var(--color-hairline);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
 }
 
-.dossier-pill-link:hover {
-  background-color: var(--color-hairline-soft);
+.dossier-link-button:hover {
+  background-color: #dbeafe;
+  color: var(--color-primary-deep, #0457cb);
 }
 
-/* Operations Column */
-.ops-card {
-  background-color: var(--color-canvas);
+/* -------------------------------------------------------------------------
+   Operations Sidebar Controls
+   ------------------------------------------------------------------------- */
+.control-card {
+  background-color: var(--color-canvas, #ffffff);
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  border-radius: var(--rounded-xl, 16px);
+  padding: var(--spacing-xl, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
-.ops-card__header-row {
+.control-card__header {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-md);
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-hairline-soft, #dee3e9);
 }
 
-.ops-card__title {
-  font-size: var(--font-size-subtitle-md);
-  font-weight: var(--font-weight-subtitle-md);
-  color: var(--color-ink-deep);
+.control-card__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink-deep, #0a1317);
+  margin: 0;
 }
 
-.ops-fields {
+.control-card__form {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: 14px;
 }
 
-.eureka-inspect-box {
-  background-color: var(--color-surface-soft);
-  padding: var(--spacing-md);
-  border-radius: var(--rounded-lg);
-  font-size: var(--font-size-body-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.note-input-row {
-  display: flex;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-md);
-}
-
+/* Admin Notes Timeline */
 .admin-notes-timeline {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
-  max-height: 240px;
+  gap: 10px;
+  max-height: 260px;
   overflow-y: auto;
 }
 
-.no-notes-hint {
-  font-size: var(--font-size-caption);
-  color: var(--color-stone);
+.admin-note-entry {
+  background-color: var(--color-surface-soft, #f1f4f7);
+  border-radius: var(--rounded-lg, 8px);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.note-timeline-item {
-  background-color: var(--color-surface-soft);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--rounded-lg);
+.admin-note-text {
+  font-size: 13px;
+  color: var(--color-ink, #1c1e21);
+  line-height: 1.4;
 }
 
-.note-text {
-  font-size: var(--font-size-body-sm);
-  color: var(--color-ink);
+.admin-note-date {
+  font-size: 11px;
+  color: var(--color-steel, #5d6c7b);
 }
 
-.note-date {
-  font-size: 10px;
-  color: var(--color-steel);
-  margin-top: 2px;
-  display: block;
+/* -------------------------------------------------------------------------
+   Responsive Adaptations
+   ------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .admin-detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-team-header__main-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-team-header__status-panel {
+    align-items: flex-start;
+    width: 100%;
+    border-top: 1px solid var(--color-hairline-soft, #dee3e9);
+    padding-top: 14px;
+  }
 }

@@ -21,7 +21,8 @@ export const buttonVariants = cva(
         link: 'btn--ghost',
       },
       size: {
-        default: '',
+        default: 'btn--default',
+        md: 'btn--default',
         sm: 'btn--sm',
         lg: 'btn--lg',
         icon: 'btn--icon',
@@ -46,7 +47,7 @@ export type ButtonVariant =
   | 'outline'
   | 'link';
 
-export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon';
+export type ButtonSize = 'default' | 'md' | 'sm' | 'lg' | 'icon';
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -95,11 +96,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading && <span className="btn__spinner" />}
         {!loading && icon && iconPosition === 'left' && (
-          <span className="btn__icon btn__icon--left">{icon}</span>
+          <span className="btn__icon">{icon}</span>
         )}
         <span className="btn__content">{children}</span>
         {!loading && icon && iconPosition === 'right' && (
-          <span className="btn__icon btn__icon--right">{icon}</span>
+          <span className="btn__icon">{icon}</span>
         )}
       </Comp>
     );

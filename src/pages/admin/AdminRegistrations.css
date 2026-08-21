@@ -1,92 +1,352 @@
-/* Admin Registrations Styles */
+/* =============================================================================
+   Admin Registrations Management Styles
+   Implements DOC/DESIGN.md design system, cards, typography & responsive layouts
+   ============================================================================= */
 
-.admin-registrations-page {
-  padding: var(--spacing-xxl) 0 var(--spacing-section);
-  min-height: calc(100vh - var(--nav-height));
-  background-color: var(--color-surface-soft);
-}
-
-.filters-card {
-  background-color: var(--color-canvas);
-  margin-bottom: var(--spacing-xl);
-  padding: var(--spacing-lg);
-}
-
-.filters-grid {
+.admin-registrations-container {
+  max-width: 1360px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: var(--spacing-xl, 24px);
 }
 
-.filters-selects {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-md);
+/* -------------------------------------------------------------------------
+   Filter Toolbar Card
+   ------------------------------------------------------------------------- */
+.registrations-filter-card {
+  background-color: var(--color-canvas, #ffffff);
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  border-radius: var(--rounded-xl, 16px);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
-@media (max-width: 768px) {
-  .filters-selects {
-    grid-template-columns: 1fr;
+.registrations-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.search-input-wrap {
+  flex: 1;
+  min-width: 260px;
+}
+
+.select-filters-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.select-filters-wrap select {
+  min-width: 150px;
+}
+
+/* -------------------------------------------------------------------------
+   Seamless Floating Bulk Actions Bar
+   ------------------------------------------------------------------------- */
+.bulk-actions-floating-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background-color: #0a1317;
+  color: #ffffff;
+  border-radius: var(--rounded-xl, 16px);
+  box-shadow: 0 8px 30px rgba(10, 19, 23, 0.25);
+  flex-wrap: wrap;
+  animation: slideUp 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* Batch Bar */
-.batch-actions-bar {
+.bulk-actions-info {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-top: var(--spacing-md);
-  padding-top: var(--spacing-md);
-  border-top: 1px dashed var(--color-hairline);
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.batch-actions-count {
-  font-size: var(--font-size-body-sm);
-  color: var(--color-ink);
+.bulk-actions-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #0064e0;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 100px;
 }
 
-.batch-buttons {
-  display: flex;
-  gap: var(--spacing-sm);
+.bulk-actions-select-all-btn {
+  background: none;
+  border: none;
+  color: #93c5fd;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
 }
 
-/* Table Custom Styles */
+.bulk-actions-select-all-btn:hover {
+  color: #ffffff;
+}
+
+.bulk-actions-buttons-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bulk-btn-light {
+  background-color: #ffffff !important;
+  color: #0a1317 !important;
+  border: 1px solid transparent !important;
+}
+
+.bulk-btn-light:hover {
+  background-color: #f1f4f7 !important;
+}
+
+.bulk-btn-outline {
+  background-color: transparent !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+.bulk-btn-outline:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* -------------------------------------------------------------------------
+   Table & Cell Formatting
+   ------------------------------------------------------------------------- */
 .registrations-table-container {
-  background-color: var(--color-canvas);
-  border-radius: var(--rounded-xl);
-  box-shadow: var(--shadow-panel);
+  background-color: var(--color-canvas, #ffffff);
+  border-radius: var(--rounded-xl, 16px);
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+}
+
+.table-checkbox-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.table-checkbox-input {
+  width: 18px;
+  height: 18px;
+  accent-color: #0064e0;
+  cursor: pointer;
+  margin: 0;
 }
 
 .table-reg-id {
-  font-family: monospace;
-  font-weight: bold;
-  color: var(--color-primary);
-  font-size: var(--font-size-body-sm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-ink-deep, #0a1317);
+  white-space: nowrap;
+}
+
+.table-reg-id--draft {
+  color: var(--color-stone, #8595a4);
+  font-weight: 600;
 }
 
 .table-team-cell {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  max-width: 240px;
 }
 
 .table-team-name {
-  font-weight: var(--font-weight-body-md-bold);
-  color: var(--color-ink);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-ink-deep, #0a1317);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .table-team-sub {
-  font-size: var(--font-size-caption);
-  color: var(--color-steel);
+  font-size: 12px;
+  color: var(--color-steel, #5d6c7b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .table-leader-cell {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  max-width: 200px;
+}
+
+.table-leader-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-ink, #1c1e21);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .table-leader-email {
-  font-size: var(--font-size-caption);
-  color: var(--color-steel);
+  font-size: 12px;
+  color: var(--color-steel, #5d6c7b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-eureka-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+}
+
+.table-eureka-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--color-steel, #5d6c7b);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+   Auto-Scheduler Modal Preview Styles
+   ------------------------------------------------------------------------- */
+.scheduler-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.scheduler-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.scheduler-preview-box {
+  background-color: var(--color-surface-soft, #f1f4f7);
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  border-radius: var(--rounded-lg, 8px);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.scheduler-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-steel, #5d6c7b);
+}
+
+.scheduler-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border-radius: 6px;
+  border: 1px solid var(--color-hairline-soft, #dee3e9);
+  font-size: 13px;
+}
+
+.scheduler-slot-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  color: #0064e0;
+  background-color: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* -------------------------------------------------------------------------
+   Pagination Toolbar
+   ------------------------------------------------------------------------- */
+.registrations-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background-color: var(--color-canvas, #ffffff);
+  border-top: 1px solid var(--color-hairline-soft, #dee3e9);
+  flex-wrap: wrap;
+}
+
+.registrations-pagination__summary {
+  font-size: 13px;
+  color: var(--color-steel, #5d6c7b);
+}
+
+.registrations-pagination__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .registrations-filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .select-filters-wrap {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .select-filters-wrap select {
+    width: 100%;
+  }
+
+  .scheduler-config-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .registrations-pagination {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
 }

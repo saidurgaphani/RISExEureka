@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -11,14 +11,18 @@ import {
 import type { User as FirebaseUser } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { supabase } from '../lib/supabase';
+import { logger } from '../lib/logger';
 import type { User as AppUser, UserRole } from '../lib/database.types';
 
+export type AuthState = 'initializing' | 'authenticated' | 'unauthenticated' | 'error';
+
 // Helper to cleanly format Firebase authentication errors into clear, friendly messages
-export function formatAuthError(err: any, fallbackMessage: string): string {
+export function formatAuthError(err: unknown, fallbackMessage: string): string {
   if (!err) return fallbackMessage;
 
-  const code = err.code || '';
-  const msg = err.message || '';
+  const errorObj = err as { code?: string; message?: string };
+  const code = errorObj.code || '';
+  const msg = errorObj.message || '';
 
   if (code === 'auth/network-request-failed' || msg.includes('network-request-failed') || msg.includes('Failed to fetch')) {
     return 'Unable to connect to the authentication server. Please check your internet connection and try again.';
@@ -68,6 +72,7 @@ interface AuthContextType {
   user: FirebaseUser | null;
   appUser: AppUser | null;
   loading: boolean;
+  authState: AuthState;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null; needsEmailConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   resendVerificationEmail: (email?: string) => Promise<{ error: string | null }>;
@@ -79,7 +84,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const useAuth = () => {
+export const useAuth = (): AuthContextType => {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
@@ -88,24 +93,29 @@ export const useAuth = () => {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [appUser, setAppUser] = useState<AppUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [authState, setAuthState] = useState<AuthState>('initializing');
 
   // Sync / Fetch user profile from Supabase
-  const syncAndFetchAppUser = async (firebaseUser: FirebaseUser): Promise<AppUser | null> => {
+  const syncAndFetchAppUser = useCallback(async (firebaseUser: FirebaseUser): Promise<AppUser | null> => {
     try {
       const cleanEmail = firebaseUser.email?.trim().toLowerCase();
       if (!cleanEmail) return null;
 
       // 1. Try to fetch existing user profile by email
-      const { data: existingUser } = await supabase
+      const { data: existingUser, error: selectErr } = await supabase
         .from('users')
         .select('*')
         .eq('email', cleanEmail)
         .maybeSingle();
 
+      if (selectErr) {
+        logger.error('Error querying Supabase user profile', selectErr);
+      }
+
       if (existingUser) {
-        setAppUser(existingUser as AppUser);
-        return existingUser as AppUser;
+        const u = existingUser as AppUser;
+        setAppUser(u);
+        return u;
       }
 
       // 2. If not found, insert new profile
@@ -122,30 +132,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .single();
 
       if (createdUser) {
-        setAppUser(createdUser as AppUser);
-        return createdUser as AppUser;
+        const u = createdUser as AppUser;
+        setAppUser(u);
+        return u;
       } else if (insertErr) {
-        console.error('Error inserting user to Supabase:', insertErr);
+        logger.error('Error inserting user to Supabase', insertErr);
       }
     } catch (err) {
-      console.error('Error syncing user profile:', err);
+      logger.error('Unexpected error syncing user profile', err);
     }
     return null;
-  };
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser);
-      if (firebaseUser) {
-        await syncAndFetchAppUser(firebaseUser);
-      } else {
-        setAppUser(null);
+      try {
+        setUser(firebaseUser);
+        if (firebaseUser) {
+          await syncAndFetchAppUser(firebaseUser);
+          setAuthState('authenticated');
+        } else {
+          setAppUser(null);
+          setAuthState('unauthenticated');
+        }
+      } catch (err) {
+        logger.error('Auth state change resolution error', err);
+        setAuthState('error');
       }
-      setLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [syncAndFetchAppUser]);
 
   // Sign up with Firebase & send email verification link
   const signUp = async (email: string, password: string, fullName: string) => {
@@ -173,17 +190,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }, { onConflict: 'email' });
 
       if (dbErr) {
-        console.error('Database user upsert error on signup:', dbErr);
+        logger.error('Database user upsert error on signup', dbErr);
       }
 
       // Sign out until verified
       await firebaseSignOut(auth);
       setUser(null);
       setAppUser(null);
+      setAuthState('unauthenticated');
 
       return { error: null, needsEmailConfirmation: true };
-    } catch (err: any) {
-      console.error('Firebase SignUp Error:', err);
+    } catch (err: unknown) {
+      logger.error('Firebase SignUp Error', err);
       return { error: formatAuthError(err, 'Failed to create account. Please try again.') };
     }
   };
@@ -202,9 +220,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       await syncAndFetchAppUser(userCredential.user);
+      setAuthState('authenticated');
       return { error: null };
-    } catch (err: any) {
-      console.error('Firebase SignIn Error:', err);
+    } catch (err: unknown) {
+      logger.error('Firebase SignIn Error', err);
       return { error: formatAuthError(err, 'Invalid email or password.') };
     }
   };
@@ -226,8 +245,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await sendPasswordResetEmail(auth, targetEmail.trim().toLowerCase(), actionCodeSettings);
       }
       return { error: null };
-    } catch (err: any) {
-      console.error('Firebase Resend Verification Error:', err);
+    } catch (err: unknown) {
+      logger.error('Firebase Resend Verification Error', err);
       return { error: formatAuthError(err, 'Failed to resend confirmation email.') };
     }
   };
@@ -241,17 +260,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
       await sendPasswordResetEmail(auth, email.trim().toLowerCase(), actionCodeSettings);
       return { error: null };
-    } catch (err: any) {
-      console.error('Firebase Reset Password Error:', err);
+    } catch (err: unknown) {
+      logger.error('Firebase Reset Password Error', err);
       return { error: formatAuthError(err, 'Failed to send password reset email.') };
     }
   };
 
+  // Complete session purge on logout to eliminate cross-user stale data leaks
   const signOut = async () => {
-    await firebaseSignOut(auth);
-    setUser(null);
-    setAppUser(null);
+    try {
+      await firebaseSignOut(auth);
+    } finally {
+      setUser(null);
+      setAppUser(null);
+      setAuthState('unauthenticated');
+      // Clean up sensitive local state keys
+      try {
+        sessionStorage.clear();
+      } catch {
+        // Ignore storage access errors
+      }
+    }
   };
+
+  const loading = authState === 'initializing';
 
   return (
     <AuthContext.Provider
@@ -259,6 +291,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         appUser,
         loading,
+        authState,
         signUp,
         signIn,
         resendVerificationEmail,

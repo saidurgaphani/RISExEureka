@@ -1,0 +1,18 @@
+# RISExEureka! Robots Configuration
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /signup
+Allow: /register
+
+# Disallow private dashboards and admin consoles
+Disallow: /admin/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /judge
+Disallow: /judge/
+Disallow: /register/review
+Disallow: /register/success
+
+Sitemap: https://risexeureka.nrtec.in/sitemap.xml
