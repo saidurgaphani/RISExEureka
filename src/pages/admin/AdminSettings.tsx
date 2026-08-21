@@ -214,21 +214,45 @@ export const AdminSettings: React.FC = () => {
       };
 
       if (event?.id) {
-        const { data, error } = await supabase
+        let { data, error } = await supabase
           .from('events')
           .update(payload)
           .eq('id', event.id)
           .select()
           .single();
 
+        // If timeline column isn't in cache yet, fallback to saving without timeline
+        if (error && error.message?.includes('timeline')) {
+          const { timeline: _, ...payloadWithoutTimeline } = payload;
+          const retry = await supabase
+            .from('events')
+            .update(payloadWithoutTimeline)
+            .eq('id', event.id)
+            .select()
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
+
         if (error) throw error;
         if (data) setEvent(data as unknown as Event);
       } else {
-        const { data, error } = await supabase
+        let { data, error } = await supabase
           .from('events')
           .insert(payload)
           .select()
           .single();
+
+        if (error && error.message?.includes('timeline')) {
+          const { timeline: _, ...payloadWithoutTimeline } = payload;
+          const retry = await supabase
+            .from('events')
+            .insert(payloadWithoutTimeline)
+            .select()
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
 
         if (error) throw error;
         if (data) setEvent(data as unknown as Event);
