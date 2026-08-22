@@ -18,6 +18,8 @@ import { SmoothScroll } from './components/layout/SmoothScroll';
 const Landing = lazy(() => import('./pages/Landing').then(m => ({ default: m.Landing })));
 const Login = lazy(() => import('./pages/auth/Login').then(m => ({ default: m.Login })));
 const SignUp = lazy(() => import('./pages/auth/SignUp').then(m => ({ default: m.SignUp })));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword').then(m => ({ default: m.ResetPassword })));
 
 const Registration = lazy(() => import('./pages/registration/Registration').then(m => ({ default: m.Registration })));
 const Review = lazy(() => import('./pages/registration/Review').then(m => ({ default: m.Review })));
@@ -54,6 +56,8 @@ export function App() {
                   {/* Auth pages — redirect away if already logged in */}
                   <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
                   <Route path="/signup" element={<PublicOnlyRoute><SignUp /></PublicOnlyRoute>} />
+                  <Route path="/forgot-password" element={<PublicOnlyRoute><ForgotPassword /></PublicOnlyRoute>} />
+                  <Route path="/reset-password" element={<PublicOnlyRoute><ResetPassword /></PublicOnlyRoute>} />
 
                   {/* Registration Wizard (unsubmitted participants only) */}
                   <Route

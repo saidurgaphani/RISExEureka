@@ -245,6 +245,158 @@
   gap: 4px;
 }
 
+.auth-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -2px;
+}
+
+.auth-forgot-link {
+  font-size: var(--font-size-caption);
+  color: var(--color-primary);
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.auth-forgot-link:hover {
+  color: var(--color-primary-dark, #b91c1c);
+  text-decoration: underline;
+}
+
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-steel);
+  font-size: var(--font-size-body-sm);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.auth-back-link:hover {
+  color: var(--color-ink-deep);
+}
+
+.auth-icon-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--rounded-full);
+  background: rgba(225, 29, 72, 0.08);
+  border: 1px solid rgba(225, 29, 72, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--spacing-md);
+  color: var(--color-primary);
+}
+
+.auth-resend-container {
+  margin-top: var(--spacing-sm);
+}
+
+/* ---- Password Field & Visibility Toggle ---- */
+
+.auth-password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password-input {
+  padding-right: 42px !important;
+}
+
+.auth-password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--color-steel);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rounded-md);
+  transition: color var(--transition-fast);
+}
+
+.auth-password-toggle-btn:hover {
+  color: var(--color-ink-deep);
+}
+
+/* ---- Password Requirements Checklist ---- */
+
+.auth-password-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--color-surface-soft);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--rounded-md);
+  margin-top: -4px;
+}
+
+.auth-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-caption);
+  color: var(--color-steel);
+  transition: color var(--transition-fast);
+}
+
+.auth-checklist-item svg {
+  opacity: 0.4;
+  transition: opacity var(--transition-fast);
+}
+
+.auth-checklist-item--valid {
+  color: #15803d;
+  font-weight: 500;
+}
+
+.auth-checklist-item--valid svg {
+  opacity: 1;
+  color: #15803d;
+}
+
+/* ---- Status / Loading / Error Boxes ---- */
+
+.auth-status-box {
+  padding: var(--spacing-xl) var(--spacing-base);
+  text-align: center;
+  border-radius: var(--rounded-xl);
+  margin-bottom: var(--spacing-md);
+}
+
+.auth-status-box--loading {
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+}
+
+.auth-status-box--error {
+  background: #fff8f6;
+  border: 1px solid #fed7aa;
+  text-align: left;
+}
+
+.auth-status-box__desc {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-steel);
+  line-height: 1.55;
+  margin: 0;
+}
+
 /* ---- Spin Keyframes ---- */
 
 @keyframes spin {

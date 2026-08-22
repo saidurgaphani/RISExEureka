@@ -20,6 +20,16 @@ export const Login: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Forward to /reset-password if incoming link contains resetPassword mode/oobCode
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const mode = searchParams.get('mode');
+    const oobCode = searchParams.get('oobCode');
+    if (mode === 'resetPassword' || (oobCode && mode !== 'verifyEmail')) {
+      navigate(`/reset-password${location.search}`, { replace: true });
+    }
+  }, [location.search, navigate]);
+
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/dashboard';
 
   useEffect(() => {
@@ -166,18 +176,25 @@ export const Login: React.FC = () => {
             required
           />
 
-          <Input
-            label="Password"
-            type="password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (error) setError('');
-            }}
-            placeholder="Enter your password"
-            autoComplete="current-password"
-            required
-          />
+          <div className="auth-field-group">
+            <Input
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError('');
+              }}
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              required
+            />
+            <div className="auth-forgot-row">
+              <Link to="/forgot-password" className="auth-link auth-forgot-link">
+                Forgot password?
+              </Link>
+            </div>
+          </div>
 
           <Button type="submit" variant="primary" fullWidth loading={loading}>
             Sign in

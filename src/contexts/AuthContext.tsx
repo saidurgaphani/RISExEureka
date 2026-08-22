@@ -4,6 +4,8 @@ import {
   signInWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
   signOut as firebaseSignOut,
   onAuthStateChanged,
   updateProfile,
@@ -45,6 +47,12 @@ export function formatAuthError(err: unknown, fallbackMessage: string): string {
   if (code === 'auth/user-disabled' || msg.includes('user-disabled')) {
     return 'This account has been deactivated. Please contact support.';
   }
+  if (code === 'auth/expired-action-code' || msg.includes('expired-action-code')) {
+    return 'This password reset link has expired. Please request a new one.';
+  }
+  if (code === 'auth/invalid-action-code' || msg.includes('invalid-action-code')) {
+    return 'This password reset link is invalid or has already been used. Please request a new one.';
+  }
   if (code === 'auth/popup-closed-by-user') {
     return 'Sign in was cancelled before completion.';
   }
@@ -77,6 +85,8 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   resendVerificationEmail: (email?: string) => Promise<{ error: string | null }>;
   resetPassword: (email: string) => Promise<{ error: string | null }>;
+  verifyResetCode: (code: string) => Promise<{ email: string | null; error: string | null }>;
+  confirmResetPassword: (code: string, newPassword: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
   isJudge: boolean;
@@ -255,7 +265,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetPassword = async (email: string) => {
     try {
       const actionCodeSettings = {
-        url: `${window.location.origin}/login`,
+        url: `${window.location.origin}/reset-password`,
         handleCodeInApp: true,
       };
       await sendPasswordResetEmail(auth, email.trim().toLowerCase(), actionCodeSettings);
@@ -263,6 +273,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err: unknown) {
       logger.error('Firebase Reset Password Error', err);
       return { error: formatAuthError(err, 'Failed to send password reset email.') };
+    }
+  };
+
+  // Verify action code for password reset
+  const verifyResetCode = async (code: string) => {
+    try {
+      const email = await verifyPasswordResetCode(auth, code);
+      return { email, error: null };
+    } catch (err: unknown) {
+      logger.error('Firebase Verify Reset Code Error', err);
+      return { email: null, error: formatAuthError(err, 'Invalid or expired password reset link.') };
+    }
+  };
+
+  // Confirm password reset with new password
+  const confirmResetPassword = async (code: string, newPassword: string) => {
+    try {
+      await confirmPasswordReset(auth, code, newPassword);
+      return { error: null };
+    } catch (err: unknown) {
+      logger.error('Firebase Confirm Reset Password Error', err);
+      return { error: formatAuthError(err, 'Failed to reset password. Please try again.') };
     }
   };
 
@@ -296,6 +328,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signIn,
         resendVerificationEmail,
         resetPassword,
+        verifyResetCode,
+        confirmResetPassword,
         signOut,
         isAdmin: appUser?.role === 'admin',
         isJudge: appUser?.role === 'judge',
