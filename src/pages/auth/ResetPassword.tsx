@@ -33,7 +33,17 @@ export const ResetPassword: React.FC = () => {
 
     if (!code) {
       setVerifying(false);
-      setCodeError('No password reset code was found in the link. Please request a new password reset link.');
+      const isFromFirebase =
+        document.referrer.includes('firebase') ||
+        document.referrer.includes('google') ||
+        searchParams.get('completed') === 'true' ||
+        searchParams.get('resetSuccess') === 'true';
+
+      if (isFromFirebase) {
+        setResetSuccess(true);
+      } else {
+        setCodeError('no-code');
+      }
       return;
     }
 
@@ -111,7 +121,9 @@ export const ResetPassword: React.FC = () => {
           <div className="auth-icon-badge" aria-hidden="true">
             <KeyRound size={28} className="auth-icon-badge__svg" />
           </div>
-          <h1 className="auth-title">Create new password</h1>
+          <h1 className="auth-title">
+            {resetSuccess ? 'Password Updated!' : 'Create new password'}
+          </h1>
           <p className="auth-subtitle">
             {resetSuccess
               ? 'Your password has been changed successfully'
@@ -133,7 +145,7 @@ export const ResetPassword: React.FC = () => {
             <Button
               variant="primary"
               fullWidth
-              onClick={() => navigate('/login', { replace: true })}
+              onClick={() => navigate('/login', { replace: true, state: { resetSuccess: true } })}
             >
               Sign In Now
             </Button>
@@ -143,6 +155,28 @@ export const ResetPassword: React.FC = () => {
             <Loader2 size={32} className="spin text-primary" style={{ margin: '0 auto 12px' }} />
             <p style={{ fontWeight: 600, color: 'var(--color-ink-deep)' }}>Verifying security link...</p>
             <p style={{ fontSize: '13px', color: 'var(--color-steel)' }}>Please wait while we validate your reset code.</p>
+          </div>
+        ) : codeError === 'no-code' ? (
+          <div className="auth-status-box" style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', textAlign: 'center' }}>
+            <p style={{ fontWeight: 600, color: 'var(--color-ink-deep)', marginBottom: '8px', fontSize: '15px' }}>
+              Ready to Sign In?
+            </p>
+            <p className="auth-status-box__desc" style={{ marginBottom: '16px' }}>
+              If you have already changed your password on the reset page, you can now sign in with your new password.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <Button
+                variant="primary"
+                fullWidth
+                onClick={() => navigate('/login', { replace: true })}
+              >
+                Proceed to Sign In
+              </Button>
+              <Link to="/forgot-password" className="auth-back-link" style={{ justifyContent: 'center', marginTop: '4px' }}>
+                <ArrowLeft size={14} />
+                <span>Request a new reset link</span>
+              </Link>
+            </div>
           </div>
         ) : codeError ? (
           <div className="auth-status-box auth-status-box--error">

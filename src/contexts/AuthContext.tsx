@@ -265,7 +265,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetPassword = useCallback(async (email: string) => {
     try {
       const actionCodeSettings = {
-        url: `${window.location.origin}/reset-password`,
+        url: `${window.location.origin}/login?resetSuccess=true`,
         handleCodeInApp: true,
       };
       await sendPasswordResetEmail(auth, email.trim().toLowerCase(), actionCodeSettings);

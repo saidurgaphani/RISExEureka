@@ -85,6 +85,19 @@
   border: 1px solid rgba(240, 40, 74, 0.2);
 }
 
+.auth-success-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  background-color: rgba(16, 185, 129, 0.08);
+  color: #065f46;
+  font-size: var(--font-size-body-sm);
+  font-weight: 500;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--rounded-lg);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
 /* ---- Footer ---- */
 
 .auth-footer {

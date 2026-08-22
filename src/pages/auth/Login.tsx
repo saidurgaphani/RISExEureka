@@ -15,6 +15,7 @@ export const Login: React.FC = () => {
   const [resendStatus, setResendStatus] = useState<'idle' | 'loading' | 'sent' | 'error'>('idle');
   const [resendMsg, setResendMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showResetSuccess, setShowResetSuccess] = useState(false);
 
   const { signIn, resendVerificationEmail } = useAuth();
   const navigate = useNavigate();
@@ -25,7 +26,11 @@ export const Login: React.FC = () => {
     const searchParams = new URLSearchParams(location.search);
     const mode = searchParams.get('mode');
     const oobCode = searchParams.get('oobCode');
-    if (mode === 'resetPassword' || (oobCode && mode !== 'verifyEmail')) {
+    const resetSuccess = searchParams.get('resetSuccess') === 'true' || searchParams.get('completed') === 'true';
+
+    if (resetSuccess) {
+      setShowResetSuccess(true);
+    } else if (mode === 'resetPassword' || (oobCode && mode !== 'verifyEmail')) {
       navigate(`/reset-password${location.search}`, { replace: true });
     }
   }, [location.search, navigate]);
@@ -33,10 +38,10 @@ export const Login: React.FC = () => {
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/dashboard';
 
   useEffect(() => {
-    if (error || isUnconfirmed) {
+    if (error || isUnconfirmed || showResetSuccess) {
       window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     }
-  }, [error, isUnconfirmed]);
+  }, [error, isUnconfirmed, showResetSuccess]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,6 +161,13 @@ export const Login: React.FC = () => {
         )}
 
         <form onSubmit={handleSubmit} className="auth-form">
+          {showResetSuccess && (
+            <div className="auth-success-alert" role="status">
+              <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
+              <span>Password reset successfully! Please sign in with your new password.</span>
+            </div>
+          )}
+
           {error && !isUnconfirmed && (
             <div className="auth-error" role="alert">
               <AlertCircle size={16} style={{ flexShrink: 0 }} />
