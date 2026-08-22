@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { KeyRound, AlertCircle, CheckCircle2, Eye, EyeOff, ArrowLeft, ShieldCheck, Loader2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -23,13 +23,22 @@ export const ResetPassword: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
 
+  const verifiedCodeRef = useRef<string | null>(null);
+
   useEffect(() => {
+    if (resetSuccess) return;
+
     const searchParams = new URLSearchParams(location.search);
     const code = searchParams.get('oobCode');
 
     if (!code) {
       setVerifying(false);
       setCodeError('No password reset code was found in the link. Please request a new password reset link.');
+      return;
+    }
+
+    if (verifiedCodeRef.current === code) {
+      // Already verified this exact code
       return;
     }
 
@@ -45,7 +54,9 @@ export const ResetPassword: React.FC = () => {
       if (error) {
         setCodeError(error);
       } else if (email) {
+        verifiedCodeRef.current = code;
         setTargetEmail(email);
+        setCodeError(null);
       }
     };
 
@@ -54,7 +65,7 @@ export const ResetPassword: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [location.search, verifyResetCode]);
+  }, [location.search, verifyResetCode, resetSuccess]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,6 +98,8 @@ export const ResetPassword: React.FC = () => {
     if (resetErr) {
       setFormError(resetErr);
     } else {
+      setCodeError(null);
+      setVerifying(false);
       setResetSuccess(true);
     }
   };
@@ -108,7 +121,24 @@ export const ResetPassword: React.FC = () => {
           </p>
         </div>
 
-        {verifying ? (
+        {resetSuccess ? (
+          <div className="auth-success-box">
+            <div className="auth-success-box__header">
+              <ShieldCheck size={22} className="text-emerald-600" />
+              <span>Password Updated!</span>
+            </div>
+            <p className="auth-success-box__desc">
+              Your password has been reset successfully. You can now use your new password to sign in.
+            </p>
+            <Button
+              variant="primary"
+              fullWidth
+              onClick={() => navigate('/login', { replace: true })}
+            >
+              Sign In Now
+            </Button>
+          </div>
+        ) : verifying ? (
           <div className="auth-status-box auth-status-box--loading">
             <Loader2 size={32} className="spin text-primary" style={{ margin: '0 auto 12px' }} />
             <p style={{ fontWeight: 600, color: 'var(--color-ink-deep)' }}>Verifying security link...</p>
@@ -136,23 +166,6 @@ export const ResetPassword: React.FC = () => {
                 <span>Back to Sign in</span>
               </Link>
             </div>
-          </div>
-        ) : resetSuccess ? (
-          <div className="auth-success-box">
-            <div className="auth-success-box__header">
-              <ShieldCheck size={22} className="text-emerald-600" />
-              <span>Password Updated!</span>
-            </div>
-            <p className="auth-success-box__desc">
-              Your password has been reset successfully. You can now use your new password to sign in.
-            </p>
-            <Button
-              variant="primary"
-              fullWidth
-              onClick={() => navigate('/login', { replace: true })}
-            >
-              Sign In Now
-            </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="auth-form">

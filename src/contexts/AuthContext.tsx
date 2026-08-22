@@ -175,7 +175,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [syncAndFetchAppUser]);
 
   // Sign up with Firebase & send email verification link
-  const signUp = async (email: string, password: string, fullName: string) => {
+  const signUp = useCallback(async (email: string, password: string, fullName: string) => {
     try {
       const cleanEmail = email.trim().toLowerCase();
       const userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
@@ -214,10 +214,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       logger.error('Firebase SignUp Error', err);
       return { error: formatAuthError(err, 'Failed to create account. Please try again.') };
     }
-  };
+  }, []);
 
   // Sign in with Firebase and enforce email verification
-  const signIn = async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, password: string) => {
     try {
       const cleanEmail = email.trim().toLowerCase();
       const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, password);
@@ -236,10 +236,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       logger.error('Firebase SignIn Error', err);
       return { error: formatAuthError(err, 'Invalid email or password.') };
     }
-  };
+  }, [syncAndFetchAppUser]);
 
   // Resend verification email link
-  const resendVerificationEmail = async (targetEmail?: string) => {
+  const resendVerificationEmail = useCallback(async (targetEmail?: string) => {
     try {
       const actionCodeSettings = {
         url: `${window.location.origin}/login`,
@@ -259,10 +259,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       logger.error('Firebase Resend Verification Error', err);
       return { error: formatAuthError(err, 'Failed to resend confirmation email.') };
     }
-  };
+  }, []);
 
   // Password reset email
-  const resetPassword = async (email: string) => {
+  const resetPassword = useCallback(async (email: string) => {
     try {
       const actionCodeSettings = {
         url: `${window.location.origin}/reset-password`,
@@ -274,10 +274,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       logger.error('Firebase Reset Password Error', err);
       return { error: formatAuthError(err, 'Failed to send password reset email.') };
     }
-  };
+  }, []);
 
   // Verify action code for password reset
-  const verifyResetCode = async (code: string) => {
+  const verifyResetCode = useCallback(async (code: string) => {
     try {
       const email = await verifyPasswordResetCode(auth, code);
       return { email, error: null };
@@ -285,10 +285,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       logger.error('Firebase Verify Reset Code Error', err);
       return { email: null, error: formatAuthError(err, 'Invalid or expired password reset link.') };
     }
-  };
+  }, []);
 
   // Confirm password reset with new password
-  const confirmResetPassword = async (code: string, newPassword: string) => {
+  const confirmResetPassword = useCallback(async (code: string, newPassword: string) => {
     try {
       await confirmPasswordReset(auth, code, newPassword);
       return { error: null };
@@ -296,10 +296,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       logger.error('Firebase Confirm Reset Password Error', err);
       return { error: formatAuthError(err, 'Failed to reset password. Please try again.') };
     }
-  };
+  }, []);
 
   // Complete session purge on logout to eliminate cross-user stale data leaks
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     try {
       await firebaseSignOut(auth);
     } finally {
@@ -313,7 +313,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Ignore storage access errors
       }
     }
-  };
+  }, []);
 
   const loading = authState === 'initializing';
 
